@@ -1,0 +1,190 @@
+# Juniper. See docs/rules.md for what each line means.
+vendor: juniper
+name: 'Juniper'
+config: 'Junos'
+format: junos
+
+sources:                    # the vendor's own pages, named by the rules below
+  remote-access:
+    title: 'Junos OS: Remote Access Overview'
+    url: https://www.juniper.net/documentation/us/en/software/junos/user-access/topics/topic-map/junos-software-remote-access-overview.html
+  login-settings:
+    title: 'Junos OS: Login Settings'
+    url: https://www.juniper.net/documentation/us/en/software/junos/user-access/topics/topic-map/junos-os-login-settings.html
+  passwords:
+    title: 'Junos OS: Plain-Text Passwords'
+    url: https://www.juniper.net/documentation/en_US/junos/topics/concept/authentication-plain-text-password-requirements.html
+  snmp-communities:
+    title: 'Junos OS: Configure SNMP Communities'
+    url: https://www.juniper.net/documentation/us/en/software/junos/network-mgmt/topics/topic-map/snmp-communities.html
+  snmpv3:
+    title: 'Junos OS: Configure SNMPv3'
+    url: https://www.juniper.net/documentation/us/en/software/junos/network-mgmt/topics/topic-map/configure-snmpv3.html
+  syslog:
+    title: 'Junos OS: Direct System Log Messages to a Remote Destination'
+    url: https://www.juniper.net/documentation/en_US/junos/topics/topic-map/directing-system-log-messages-to-a-remote-destination.html
+  ntp:
+    title: 'Junos OS: NTP client and server mode'
+    url: https://www.juniper.net/documentation/en_US/junos/topics/task/configuration/ntp-configuring-client-server-mode.html
+  lo0-filter:
+    title: 'Junos OS: Firewall filter that protects the Routing Engine'
+    url: https://www.juniper.net/documentation/us/en/software/junos/routing-policy/topics/example/routing-stateless-firewall-filter-security-protect-against-tcp-and-icmp-flood-configuring.html
+  security-zones:
+    title: 'Junos OS: Security Zones'
+    url: https://www.juniper.net/documentation/us/en/software/junos/security-policies/topics/topic-map/security-zone-configuration.html
+  security-policies:
+    title: 'Junos OS: Configuring Security Policies'
+    url: https://www.juniper.net/documentation/us/en/software/junos/security-policies/topics/topic-map/security-policy-configuration.html
+
+rules:
+- id: jn telnet http
+  name: 'Telnet or HTTP management on'
+  severity: FAIL
+  why: 'Both send the administrator''s password in clear text.'
+  fix: 'delete system services telnet and delete system services web-management http'
+  links: [remote-access]
+  plain:
+    problem: 'Device sign-ins sent unencrypted'
+    meaning: 'Someone on the network can read the password.'
+  script: telnet_http
+
+- id: jn services
+  name: 'Legacy services on'
+  severity: WARN
+  why: 'These old services send passwords in clear text or give away who is signed in.'
+  fix: 'delete system services for each of ftp, finger, rlogin, rsh and xnm-clear-text that is there.'
+  links: [remote-access]
+  script: services
+
+- id: jn ssh root
+  name: 'Root login over SSH allowed'
+  severity: WARN
+  why: 'root is a name everyone knows, and with it nothing records which person signed in.'
+  fix: 'set system services ssh root-login deny. Give each administrator an account of their own first.'
+  links: [remote-access]
+  check:
+    require: 'system services ssh root-login deny'
+    finding: 'root-login deny is not set: set system services ssh root-login deny'
+
+- id: jn lockout
+  name: 'No lockout after failed logins'
+  severity: WARN
+  why: 'Without a lockout, passwords can be guessed for as long as it takes.'
+  fix: 'set system login retry-options lockout-period 15'
+  links: [login-settings]
+  check:
+    require: 'system login retry-options lockout-period'
+    finding: 'retry-options lockout-period is not set: set system login retry-options lockout-period 15'
+
+- id: jn idle timeout
+  name: 'Login class without idle timeout'
+  severity: WARN
+  why: 'A session left open stays signed in for whoever comes to the keyboard next.'
+  fix: 'set system login class NAME idle-timeout 10, and move users of the built-in classes to a class of your own.'
+  links: [login-settings]
+  script: idle_timeout
+
+- id: jn password length
+  name: 'Password minimum under 15'
+  severity: WARN
+  why: 'Short passwords are guessed quickly.'
+  fix: 'set system login password minimum-length 15'
+  links: [passwords]
+  script: password_length
+
+- id: jn banner
+  name: 'No login banner'
+  severity: WARN
+  why: 'A notice before sign-in says that only authorised use is allowed, which some countries need before misuse can be acted on.'
+  fix: 'set system login message'
+  links: [login-settings]
+  check:
+    require: 'system login message'
+    finding: 'no login message: set system login message'
+
+- id: jn snmp community
+  name: 'SNMP community public or private, or read-write'
+  severity: FAIL
+  why: 'public and private are the first communities that are tried, and a read-write one can change the device.'
+  fix: 'Delete the community. Use SNMPv3, or a community with a name that can''t be guessed, authorization read-only and clients.'
+  links: [snmp-communities]
+  plain:
+    problem: 'Devices that can be read or changed with a well-known password'
+    meaning: 'Anyone on the network can try it.'
+  script: snmp_community
+
+- id: jn snmp clients
+  name: 'SNMP community without clients'
+  severity: WARN
+  why: 'Without a list of clients, every address that knows or guesses the community can read the device.'
+  fix: 'set snmp community NAME clients for each management address.'
+  links: [snmp-communities]
+  script: snmp_clients
+
+- id: jn snmp v2c
+  name: 'SNMP version 1 or 2c in use'
+  severity: WARN
+  why: 'Versions 1 and 2c send the community and all the answers in clear text.'
+  fix: 'Set up SNMPv3 users with authentication and privacy under snmp v3, then delete the communities.'
+  links: [snmpv3]
+  script: snmp_v2c
+
+- id: jn syslog
+  name: 'No logging host'
+  severity: WARN
+  why: 'Messages kept only on the device are overwritten in time, and can be cleared by whoever got in.'
+  fix: 'set system syslog host ADDRESS any notice, with authorization info and interactive-commands info.'
+  links: [syslog]
+  check:
+    require: 'system syslog host'
+    finding: 'no syslog host: set system syslog host'
+
+- id: jn ntp
+  name: 'No NTP server'
+  severity: WARN
+  why: 'With a clock that drifts, log times are wrong and certificates can fail.'
+  fix: 'set system ntp server with at least two servers.'
+  links: [ntp]
+  check:
+    require: 'system ntp server'
+    finding: 'no ntp server: set system ntp server'
+
+- id: jn ntp auth
+  name: 'NTP not authenticated'
+  severity: WARN
+  why: 'Without authentication, someone who can answer as the time server can change the device''s clock.'
+  fix: 'set system ntp authentication-key and set system ntp trusted-key, with the key on each server.'
+  links: [ntp]
+  script: ntp_auth
+
+- id: jn lo0 filter
+  name: 'No filter on lo0'
+  severity: WARN
+  why: 'Without a filter on lo0, everyone who can reach the device can reach its management and routing services.'
+  fix: >-
+    Write a filter that accepts management from known addresses and the routing protocols in use, then set interfaces lo0 unit 0 family inet
+    filter input NAME. Use commit confirmed.
+  links: [lo0-filter]
+  script: lo0_filter
+
+- id: jn policy any
+  name: 'Policy permitting everything from untrust'
+  severity: FAIL
+  why: 'A policy that permits everything from the internet leaves what is behind the firewall unprotected.'
+  fix: 'Limit the policy to the addresses and applications that are needed, or deactivate it.'
+  links: [security-policies]
+  plain:
+    problem: 'A firewall rule that lets the internet in'
+    meaning: 'The firewall does not protect what is behind it.'
+  script: policy_any
+
+- id: jn untrust services
+  name: 'Untrust zone allows all services in'
+  severity: FAIL
+  why: 'With all services on, the firewall''s own sign-in and management answer the internet.'
+  fix: 'Delete system-services all from the zone''s host-inbound-traffic and list only what is needed, such as ike.'
+  links: [security-zones]
+  plain:
+    problem: 'Firewall management open to the internet'
+    meaning: 'Anyone on the internet can try to sign in.'
+  script: zone_services

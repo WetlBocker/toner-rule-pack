@@ -1,0 +1,519 @@
+# Juniper: what each rule answers for a configuration. Every rule has one that breaks it and one that keeps it; see docs/rules.md.
+
+- rule: jn telnet http
+  answer: FAIL
+  finding: 'telnet: delete system services telnet; web-management http: delete system services web-management http'
+  config: |-
+    system {
+        services {
+            telnet;
+            web-management {
+                http {
+                }
+            }
+        }
+    }
+
+- rule: jn telnet http
+  answer: OK
+  config: |-
+    version 21.4R3;
+    system {
+        services {
+            ssh;
+            web-management {
+                https {
+                    system-generated-certificate;
+                }
+            }
+        }
+    }
+
+- rule: jn services
+  answer: WARN
+  finding: 'ftp: delete system services ftp'
+  config: |-
+    groups {
+        mgmt {
+            system {
+                services {
+                    ftp;
+                }
+            }
+        }
+    }
+    apply-groups mgmt;
+
+- rule: jn services
+  answer: OK
+  config: |-
+    version 21.4R3;
+    system {
+        services {
+            ssh;
+            netconf {
+                ssh;
+            }
+        }
+    }
+
+- rule: jn ssh root
+  answer: WARN
+  finding: 'root-login deny is not set: set system services ssh root-login deny'
+  config: |-
+    version 21.4R3;
+
+- rule: jn ssh root
+  answer: OK
+  config: |-
+    system {
+        services {
+            ssh {
+                root-login deny;
+            }
+        }
+    }
+
+- rule: jn lockout
+  answer: WARN
+  finding: 'retry-options lockout-period is not set: set system login retry-options lockout-period 15'
+  config: |-
+    version 21.4R3;
+
+- rule: jn lockout
+  answer: OK
+  config: |-
+    system {
+        login {
+            retry-options {
+                lockout-period 15;
+            }
+        }
+    }
+
+- rule: jn idle timeout
+  answer: WARN
+  finding: 'class b: idle-timeout not set: set system login class b idle-timeout 10'
+  config: |-
+    system {
+     login {
+      class b {
+      }
+     }
+    }
+
+- rule: jn idle timeout
+  answer: WARN
+  finding: 'class ops: idle-timeout 30: set system login class ops idle-timeout 10'
+  config: |-
+    system {
+        login {
+            class ops {
+                idle-timeout 30;
+            }
+        }
+    }
+
+- rule: jn idle timeout
+  answer: WARN
+  finding: 'class ops: idle-timeout not set: set system login class ops idle-timeout 10'
+  config: |-
+    system {
+        login {
+            class ops {
+            }
+        }
+    }
+
+- rule: jn idle timeout
+  answer: WARN
+  finding: 'user joe: built-in class super-user has no idle-timeout: use a login class with idle-timeout 10'
+  config: |-
+    system {
+     login {
+      user joe {
+       class super-user;
+      }
+     }
+    }
+
+- rule: jn idle timeout
+  answer: OK
+  config: |-
+    system {
+     login {
+      class a {
+       idle-timeout 10;
+      }
+      user joe {
+       class a;
+      }
+     }
+    }
+
+- rule: jn password length
+  answer: WARN
+  finding: 'minimum-length 6: set system login password minimum-length 15'
+  config: |-
+    version 21.4R3;
+
+- rule: jn password length
+  answer: OK
+  config: |-
+    system {
+        login {
+            password {
+                minimum-length 15;
+            }
+        }
+    }
+
+- rule: jn banner
+  answer: WARN
+  finding: 'no login message: set system login message'
+  config: |-
+    version 21.4R3;
+
+- rule: jn banner
+  answer: OK
+  config: |-
+    system {
+        login {
+            message "Authorized use only";
+        }
+    }
+
+- rule: jn snmp community
+  answer: FAIL
+  finding: 'community <masked>: authorization read-write: rename it and set authorization read-only under snmp community'
+  config: |-
+    version 20.4R3;
+    snmp {
+        community "<masked>" {
+            authorization read-write;
+        }
+    }
+
+- rule: jn snmp community
+  answer: FAIL
+  finding: 'community public: name is public or private and authorization read-write: rename it and set authorization read-only under snmp community'
+  config: |-
+    version 20.4R3;
+    snmp {
+        community public {
+            authorization read-write;
+        }
+    }
+
+- rule: jn snmp community
+  answer: FAIL
+  finding: 'community public: name is public or private: rename it and set authorization read-only under snmp community'
+  config: |-
+    version 20.4R3;
+    snmp {
+        community public {
+        }
+    }
+
+- rule: jn snmp community
+  answer: OK
+  config: |-
+    version 21.4R3;
+    snmp {
+        community k3Jx9 {
+            authorization read-only;
+        }
+    }
+
+- rule: jn snmp community
+  answer: N/A
+  finding: 'whether it is public or private cannot be told, the stored backup masks it (Settings > Config backups)'
+  config: |-
+    version 20.4R3;
+    snmp {
+        community "<masked>" {
+        }
+    }
+
+- rule: jn snmp clients
+  answer: WARN
+  finding: '1 of 1 communities without clients: set snmp community <masked> clients'
+  config: |-
+    version 20.4R3;
+    snmp {
+        community "<masked>" {
+        }
+    }
+
+- rule: jn snmp clients
+  answer: WARN
+  finding: '1 of 1 communities without clients: set snmp community public clients'
+  config: |-
+    version 20.4R3;
+    snmp {
+        community public {
+        }
+    }
+
+- rule: jn snmp clients
+  answer: OK
+  config: |-
+    version 20.4R3;
+    snmp {
+        community public {
+            clients {
+     }
+        }
+    }
+
+- rule: jn snmp v2c
+  answer: WARN
+  finding: '1 community (version 1 or 2c); 0 SNMPv3 users: move to snmp v3'
+  config: |-
+    version 20.4R3;
+    snmp {
+        community "<masked>" {
+        }
+    }
+
+- rule: jn snmp v2c
+  answer: OK
+  config: |-
+    version 20.4R3;
+    snmp {
+        v3 {
+            usm {
+                local-engine {
+                    user mon {
+                    }
+                }
+            }
+        }
+    }
+
+- rule: jn syslog
+  answer: WARN
+  finding: 'no syslog host: set system syslog host'
+  config: |-
+    version 21.4R3;
+
+- rule: jn syslog
+  answer: OK
+  config: |-
+    system {
+        syslog {
+            host 10.0.0.5 {
+            }
+        }
+    }
+
+- rule: jn ntp
+  answer: WARN
+  finding: 'no ntp server: set system ntp server'
+  config: |-
+    version 21.4R3;
+
+- rule: jn ntp
+  answer: OK
+  config: |-
+    system {
+        ntp {
+            server 10.0.0.1;
+        }
+    }
+
+- rule: jn ntp auth
+  answer: WARN
+  finding: 'authentication-key and trusted-key not set: set system ntp authentication-key and trusted-key'
+  config: |-
+    system {
+        ntp {
+            server 10.0.0.1;
+        }
+    }
+
+- rule: jn ntp auth
+  answer: OK
+  config: |-
+    system {
+        ntp {
+            authentication-key <masked>;
+            trusted-key 1;
+            server 10.0.0.1 key 1;
+        }
+    }
+
+- rule: jn ntp auth
+  answer: OK
+  config: |-
+    version 21.4R3;
+
+- rule: jn lo0 filter
+  answer: WARN
+  finding: 'lo0 unit 0: no family inet filter input: set interfaces lo0 unit 0 family inet filter input'
+  config: |-
+    version 21.4R3;
+
+- rule: jn lo0 filter
+  answer: OK
+  config: |-
+    interfaces {
+        lo0 {
+            unit 0 {
+                family inet {
+                    filter {
+                        input PROTECT-RE;
+                    }
+                }
+            }
+        }
+    }
+
+- rule: jn lo0 filter
+  answer: N/A
+  finding: 'Does not apply to this platform.'
+  config: |-
+    version 21.4R3;
+    security {
+     zones {
+     }
+    }
+
+- rule: jn policy any
+  answer: FAIL
+  finding: 'policy g1 from-zone any: any to any, permit'
+  config: |-
+    version 21.4R3;
+    security {
+     policies {
+      global {
+       policy g1 {
+        match {
+         source-address any;
+         destination-address any;
+         application any;
+        }
+        then {
+         permit;
+        }
+       }
+      }
+     }
+     zones {
+     }
+    }
+
+- rule: jn policy any
+  answer: FAIL
+  finding: 'policy p1 from-zone untrust: any to any, permit'
+  config: |-
+    version 21.4R3;
+    security {
+     policies {
+      from-zone untrust to-zone trust {
+       policy p1 {
+        match {
+         source-address any;
+         destination-address any;
+         application any;
+        }
+        then {
+         permit;
+        }
+       }
+      }
+     }
+     zones {
+     }
+    }
+
+- rule: jn policy any
+  answer: OK
+  config: |-
+    version 21.4R3;
+    security {
+     policies {
+      global {
+      }
+     }
+     zones {
+     }
+    }
+
+- rule: jn policy any
+  answer: OK
+  config: |-
+    version 21.4R3;
+    security {
+     policies {
+      from-zone untrust to-zone trust {
+       policy p1 {
+        match {
+         source-address any;
+         destination-address any;
+         application any;
+        }
+       }
+      }
+     }
+     zones {
+     }
+    }
+
+- rule: jn policy any
+  answer: OK
+  config: |-
+    version 21.4R3;
+    security {
+     policies {
+      global {
+       policy g1 {
+       }
+      }
+     }
+     zones {
+     }
+    }
+
+- rule: jn policy any
+  answer: N/A
+  finding: 'Does not apply to this platform.'
+  config: |-
+    version 21.4R3;
+
+- rule: jn untrust services
+  answer: FAIL
+  finding: 'security-zone untrust: host-inbound-traffic system-services all: list only the services needed'
+  config: |-
+    security {
+     zones {
+      security-zone untrust {
+       interfaces {
+        ge-0/0/0.0 {
+         host-inbound-traffic {
+          system-services {
+           all;
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+
+- rule: jn untrust services
+  answer: OK
+  config: |-
+    version 21.4R3;
+    security {
+     zones {
+      security-zone trust {
+      }
+     }
+    }
+
+- rule: jn untrust services
+  answer: N/A
+  finding: 'Does not apply to this platform.'
+  config: |-
+    version 21.4R3;

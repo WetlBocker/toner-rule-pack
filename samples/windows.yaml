@@ -1,0 +1,816 @@
+# Windows: what each rule answers for a configuration. Every rule has one that breaks it and one that keeps it; see docs/rules.md.
+
+- rule: win smb1
+  answer: FAIL
+  finding: 'SMBv1 is on: remove the FS-SMB1 feature, or set LanmanServer\Parameters\SMB1 to 0 and mrxsmb10\Start to 4'
+  config: |-
+    {
+     "reg": {
+      "Smb1ClientStart": 3
+     }
+    }
+
+- rule: win smb1
+  answer: OK
+  config: |-
+    {
+     "reg": {
+      "Smb1Server": 0,
+      "Smb1ClientStart": 4
+     }
+    }
+
+- rule: win smb1
+  answer: N/A
+  finding: 'Toner could not read this setting on this computer.'
+  config: |-
+    {}
+
+- rule: win smb1
+  answer: N/A
+  finding: 'Toner could not read this setting on this computer.'
+  config: |-
+    {
+     "reg": {
+      "Smb1ClientStart": 4
+     }
+    }
+
+- rule: win smb signing
+  answer: WARN
+  finding: 'RequireSecuritySignature is off on server, client: set Microsoft network server, client: Digitally sign communications (always) to Enabled'
+  config: |-
+    {
+     "build": "26100.2000",
+     "reg": {
+      "SmbServerSigning": null,
+      "SmbClientSigning": null
+     },
+     "product": "Microsoft Windows 11 Home"
+    }
+
+- rule: win smb signing
+  answer: WARN
+  finding: 'RequireSecuritySignature is off on server: set Microsoft network server: Digitally sign communications (always) to Enabled'
+  config: |-
+    {
+     "build": "26100.2000",
+     "reg": {
+      "SmbServerSigning": null
+     },
+     "product": "Microsoft Windows Server 2025 Standard (build 26100.2000)"
+    }
+
+- rule: win smb signing
+  answer: OK
+  config: |-
+    {
+     "build": "26100.2000",
+     "reg": {
+      "SmbServerSigning": null,
+      "SmbClientSigning": null
+     },
+     "product": "Microsoft Windows 11 Pro"
+    }
+
+- rule: win smb signing
+  answer: N/A
+  finding: 'Toner could not read this setting on this computer.'
+  config: |-
+    {}
+
+- rule: win smb signing
+  answer: N/A
+  finding: 'Toner could not read this setting on this computer.'
+  config: |-
+    {
+     "reg": {
+      "SmbClientSigning": null
+     }
+    }
+
+- rule: win llmnr
+  answer: WARN
+  finding: 'EnableMulticast is not 0: set Turn off multicast name resolution to Enabled (DNS Client policy)'
+  config: |-
+    {
+     "reg": {
+      "LlmnrMulticast": null
+     }
+    }
+
+- rule: win llmnr
+  answer: OK
+  config: |-
+    {
+     "reg": {
+      "LlmnrMulticast": 0
+     }
+    }
+
+- rule: win llmnr
+  answer: N/A
+  finding: 'Toner could not read this setting on this computer.'
+  config: |-
+    {}
+
+- rule: win ntlm
+  answer: FAIL
+  finding: 'LmCompatibilityLevel 2: set Network security: LAN Manager authentication level to Send NTLMv2 response only. Refuse LM & NTLM (5)'
+  config: |-
+    {
+     "reg": {
+      "LmCompatibilityLevel": 2
+     }
+    }
+
+- rule: win ntlm
+  answer: WARN
+  finding: 'LmCompatibilityLevel 4: set Network security: LAN Manager authentication level to Send NTLMv2 response only. Refuse LM & NTLM (5)'
+  config: |-
+    {
+     "reg": {
+      "LmCompatibilityLevel": 4
+     }
+    }
+
+- rule: win ntlm
+  answer: OK
+  config: |-
+    {
+     "reg": {
+      "LmCompatibilityLevel": 5
+     }
+    }
+
+- rule: win ntlm
+  answer: N/A
+  finding: 'Toner could not read this setting on this computer.'
+  config: |-
+    {}
+
+- rule: win lsa protection
+  answer: WARN
+  finding: 'RunAsPPL is 0: set it to 1 under Lsa'
+  config: |-
+    {
+     "reg": {
+      "RunAsPPL": 0
+     }
+    }
+
+- rule: win lsa protection
+  answer: WARN
+  finding: 'RunAsPPL is not set: set it to 1 under Lsa'
+  config: |-
+    {
+     "reg": {
+      "RunAsPPL": null
+     }
+    }
+
+- rule: win lsa protection
+  answer: OK
+  config: |-
+    {
+     "reg": {
+      "RunAsPPL": 1
+     }
+    }
+
+- rule: win lsa protection
+  answer: N/A
+  finding: 'Toner could not read this setting on this computer.'
+  config: |-
+    {}
+
+- rule: win wdigest
+  answer: FAIL
+  finding: 'UseLogonCredential is 1: set it to 0 (SecurityProviders\WDigest)'
+  config: |-
+    {
+     "reg": {
+      "WDigestLogonCredential": 1
+     }
+    }
+
+- rule: win wdigest
+  answer: OK
+  config: |-
+    {
+     "reg": {
+      "WDigestLogonCredential": 0
+     }
+    }
+
+- rule: win wdigest
+  answer: N/A
+  finding: 'Toner could not read this setting on this computer.'
+  config: |-
+    {}
+
+- rule: win credential guard
+  answer: WARN
+  finding: 'LsaCfgFlags is 0: turn on Credential Guard Configuration (Device Guard policy)'
+  config: |-
+    {
+     "dc": false,
+     "joined": true,
+     "reg": {
+      "CredGuardPolicy": 0,
+      "CredGuardLsa": null
+     }
+    }
+
+- rule: win credential guard
+  answer: WARN
+  finding: 'LsaCfgFlags is 0: turn on Credential Guard Configuration (Device Guard policy)'
+  config: |-
+    {
+     "build": "26100.2000",
+     "dc": false,
+     "joined": true,
+     "reg": {
+      "CredGuardPolicy": 0,
+      "CredGuardLsa": null
+     },
+     "product": "Microsoft Windows Server 2025 Standard"
+    }
+
+- rule: win credential guard
+  answer: WARN
+  finding: 'LsaCfgFlags is not set: turn on Credential Guard Configuration (Device Guard policy)'
+  config: |-
+    {
+     "dc": false,
+     "joined": true,
+     "reg": {
+      "CredGuardPolicy": null,
+      "CredGuardLsa": null
+     }
+    }
+
+- rule: win credential guard
+  answer: OK
+  config: |-
+    {
+     "dc": false,
+     "joined": true,
+     "reg": {
+      "CredGuardPolicy": 1,
+      "CredGuardLsa": null
+     },
+     "product": "Windows Server 2022 Datacenter 10.0.20348 (20348.5760)"
+    }
+
+- rule: win credential guard
+  answer: N/A
+  finding: 'Does not apply to this platform.'
+  config: |-
+    {
+     "dc": true
+    }
+
+- rule: win credential guard
+  answer: N/A
+  finding: 'Toner could not read this setting on this computer.'
+  config: |-
+    {}
+
+- rule: win credential guard
+  answer: N/A
+  finding: 'Toner could not read this setting on this computer.'
+  config: |-
+    {
+     "reg": {
+      "CredGuardPolicy": 1
+     }
+    }
+
+- rule: win credential guard
+  answer: N/A
+  finding: 'Toner could not read this setting on this computer.'
+  config: |-
+    {
+     "joined": true,
+     "dc": false
+    }
+
+- rule: win credential guard
+  answer: N/A
+  finding: 'Windows turns this on by itself on this version when the hardware allows it; Toner does not read whether it is running.'
+  config: |-
+    {
+     "build": "26100.2000",
+     "dc": false,
+     "joined": true,
+     "reg": {
+      "CredGuardPolicy": null,
+      "CredGuardLsa": null
+     },
+     "product": "Microsoft Windows 11 Enterprise"
+    }
+
+- rule: win firewall
+  answer: FAIL
+  finding: 'Public off: turn on Windows Defender Firewall for those profiles'
+  config: |-
+    {
+     "firewall": [
+      {
+       "name": "Domain",
+       "on": true
+      },
+      {
+       "name": "Public",
+       "on": false
+      }
+     ]
+    }
+
+- rule: win firewall
+  answer: OK
+  config: |-
+    {
+     "firewall": [
+      {
+       "name": "Domain",
+       "on": true
+      },
+      {
+       "name": "Private",
+       "on": true
+      },
+      {
+       "name": "Public",
+       "on": true
+      }
+     ]
+    }
+
+- rule: win firewall
+  answer: N/A
+  finding: 'Toner could not read this setting on this computer.'
+  config: |-
+    {}
+
+- rule: win rdp nla
+  answer: WARN
+  finding: 'UserAuthentication is off on RDP-Tcp: set Require user authentication for remote connections by using Network Level Authentication to Enabled'
+  config: |-
+    {
+     "reg": {
+      "RdpNlaPolicy": 0,
+      "RdpDenyConnections": 0
+     }
+    }
+
+- rule: win rdp nla
+  answer: OK
+  config: |-
+    {
+     "reg": {
+      "RdpNlaPolicy": 1,
+      "RdpNlaTcp": 1,
+      "RdpDenyConnections": 0
+     }
+    }
+
+- rule: win rdp nla
+  answer: N/A
+  finding: 'Toner could not read this setting on this computer.'
+  config: |-
+    {}
+
+- rule: win uac
+  answer: FAIL
+  finding: 'EnableLUA is 0: set User Account Control: Run all administrators in Admin Approval Mode to Enabled'
+  config: |-
+    {
+     "reg": {
+      "EnableLUA": 0
+     }
+    }
+
+- rule: win uac
+  answer: OK
+  config: |-
+    {
+     "reg": {
+      "EnableLUA": 1
+     }
+    }
+
+- rule: win uac
+  answer: N/A
+  finding: 'Toner could not read this setting on this computer.'
+  config: |-
+    {}
+
+- rule: win guest
+  answer: FAIL
+  finding: 'Guest is enabled: set Accounts: Guest account status to Disabled'
+  config: |-
+    {
+     "policy": {
+      "EnableGuestAccount": 1
+     }
+    }
+
+- rule: win guest
+  answer: OK
+  config: |-
+    {
+     "policy": {
+      "EnableGuestAccount": 0
+     }
+    }
+
+- rule: win guest
+  answer: N/A
+  finding: 'Toner could not read this setting on this computer.'
+  config: |-
+    {}
+
+- rule: win password
+  answer: WARN
+  finding: 'MinimumPasswordLength 8, PasswordComplexity 0, PasswordHistorySize 5: set Account Policies > Password Policy to length 14, complexity on and history 24'
+  config: |-
+    {
+     "policy": {
+      "MinimumPasswordLength": 8,
+      "PasswordComplexity": 0,
+      "PasswordHistorySize": 5
+     }
+    }
+
+- rule: win password
+  answer: WARN
+  finding: 'MinimumPasswordLength 8: set Account Policies > Password Policy to length 14, complexity on and history 24'
+  config: |-
+    {
+     "policy": {
+      "MinimumPasswordLength": 8
+     }
+    }
+
+- rule: win password
+  answer: OK
+  config: |-
+    {
+     "policy": {
+      "MinimumPasswordLength": 14,
+      "PasswordComplexity": 1,
+      "PasswordHistorySize": 24
+     }
+    }
+
+- rule: win password
+  answer: N/A
+  finding: 'Toner could not read this setting on this computer.'
+  config: |-
+    {}
+
+- rule: win reversible
+  answer: FAIL
+  finding: 'ClearTextPassword is 1: set Store passwords using reversible encryption to Disabled'
+  config: |-
+    {
+     "policy": {
+      "ClearTextPassword": 1
+     }
+    }
+
+- rule: win reversible
+  answer: OK
+  config: |-
+    {
+     "policy": {
+      "ClearTextPassword": 0
+     }
+    }
+
+- rule: win reversible
+  answer: N/A
+  finding: 'Toner could not read this setting on this computer.'
+  config: |-
+    {}
+
+- rule: win lockout
+  answer: WARN
+  finding: 'LockoutBadCount 4: set Account Lockout Policy to 3 attempts or fewer, with duration and reset at 15 minutes or more'
+  config: |-
+    {
+     "policy": {
+      "LockoutBadCount": 4
+     }
+    }
+
+- rule: win lockout
+  answer: WARN
+  finding: 'LockoutDuration 10, ResetLockoutCount 5: set Account Lockout Policy to 3 attempts or fewer, with duration and reset at 15 minutes or more'
+  config: |-
+    {
+     "policy": {
+      "LockoutDuration": 10,
+      "ResetLockoutCount": 5
+     }
+    }
+
+- rule: win lockout
+  answer: OK
+  config: |-
+    {
+     "policy": {
+      "LockoutBadCount": 3,
+      "LockoutDuration": 15,
+      "ResetLockoutCount": 15
+     }
+    }
+
+- rule: win lockout
+  answer: N/A
+  finding: 'Toner could not read this setting on this computer.'
+  config: |-
+    {}
+
+- rule: win audit logon
+  answer: WARN
+  finding: 'Logoff: set Advanced Audit Policy for Logon/Logoff and Account Logon to the needed Success or Failure'
+  config: |-
+    {
+     "audit": {
+      "{0CCE9216-69AE-11D9-BED3-505054503030}": "No Auditing"
+     }
+    }
+
+- rule: win audit logon
+  answer: WARN
+  finding: 'Logon, Logoff: set Advanced Audit Policy for Logon/Logoff and Account Logon to the needed Success or Failure'
+  config: |-
+    {
+     "audit": {
+      "{0CCE9215-69AE-11D9-BED3-505054503030}": "No Auditing",
+      "{0CCE9216-69AE-11D9-BED3-505054503030}": "Failure"
+     }
+    }
+
+- rule: win audit logon
+  answer: OK
+  config: |-
+    {
+     "audit": {
+      "{0CCE923F-69AE-11D9-BED3-505054503030}": "Success and Failure",
+      "{0CCE9215-69AE-11D9-BED3-505054503030}": "Success and Failure",
+      "{0CCE9217-69AE-11D9-BED3-505054503030}": "Success and Failure",
+      "{0CCE9216-69AE-11D9-BED3-505054503030}": "Success",
+      "{0CCE921B-69AE-11D9-BED3-505054503030}": "Success"
+     }
+    }
+
+- rule: win audit logon
+  answer: N/A
+  finding: 'Toner could not read this setting on this computer.'
+  config: |-
+    {}
+
+- rule: win audit changes
+  answer: WARN
+  finding: 'Process Creation: set Advanced Audit Policy for Account Management, Policy Change, Privilege Use, Detailed Tracking and System to the needed Success or Failure'
+  config: |-
+    {
+     "audit": {
+      "{0CCE922B-69AE-11D9-BED3-505054503030}": "No Auditing"
+     }
+    }
+
+- rule: win audit changes
+  answer: OK
+  config: |-
+    {
+     "audit": {
+      "{0CCE9235-69AE-11D9-BED3-505054503030}": "Success and Failure",
+      "{0CCE922F-69AE-11D9-BED3-505054503030}": "Success and Failure",
+      "{0CCE9228-69AE-11D9-BED3-505054503030}": "Success and Failure",
+      "{0CCE9212-69AE-11D9-BED3-505054503030}": "Success and Failure",
+      "{0CCE9237-69AE-11D9-BED3-505054503030}": "Success",
+      "{0CCE922B-69AE-11D9-BED3-505054503030}": "Success",
+      "{0CCE9210-69AE-11D9-BED3-505054503030}": "Success",
+      "{0CCE9211-69AE-11D9-BED3-505054503030}": "Success"
+     }
+    }
+
+- rule: win audit changes
+  answer: N/A
+  finding: 'Toner could not read this setting on this computer.'
+  config: |-
+    {}
+
+- rule: win defender
+  answer: FAIL
+  finding: 'Real-time protection off: turn on Microsoft Defender real-time protection'
+  config: |-
+    {
+     "defender": {
+      "realtime": false,
+      "mode": "Normal"
+     }
+    }
+
+- rule: win defender
+  answer: OK
+  config: |-
+    {
+     "defender": {
+      "realtime": true
+     }
+    }
+
+- rule: win defender
+  answer: OK
+  config: |-
+    {
+     "defender": {
+      "realtime": false,
+      "mode": "Passive Mode"
+     }
+    }
+
+- rule: win defender
+  answer: N/A
+  finding: 'Toner could not read this setting on this computer.'
+  config: |-
+    {}
+
+- rule: win tls
+  answer: WARN
+  finding: 'TLS 1.0 on: set Enabled to 0 under SCHANNEL\Protocols\TLS 1.0\Server'
+  config: |-
+    {
+     "build": "20348.5760",
+     "reg": {
+      "Tls10Server": null
+     }
+    }
+
+- rule: win tls
+  answer: WARN
+  finding: 'TLS 1.0, TLS 1.1 on: set Enabled to 0 under SCHANNEL\Protocols\TLS 1.0\Server and SCHANNEL\Protocols\TLS 1.1\Server'
+  config: |-
+    {
+     "build": "26100.2000",
+     "reg": {
+      "Tls10Server": null,
+      "Tls11Server": null
+     }
+    }
+
+- rule: win tls
+  answer: OK
+  config: |-
+    {
+     "build": "26100.2000",
+     "reg": {
+      "Tls10Server": 0,
+      "Tls11Server": 0
+     }
+    }
+
+- rule: win tls
+  answer: N/A
+  finding: 'Toner could not read this setting on this computer.'
+  config: |-
+    {}
+
+- rule: win ldap signing
+  answer: WARN
+  finding: 'LDAPServerIntegrity is 1: set Domain controller: LDAP server signing requirements to Require signing'
+  config: |-
+    {
+     "build": "20348.1",
+     "reg": {
+      "LdapServerIntegrity": 1
+     },
+     "dc": true
+    }
+
+- rule: win ldap signing
+  answer: WARN
+  finding: 'LDAPServerIntegrity is 1: set Domain controller: LDAP server signing requirements to Require signing'
+  config: |-
+    {
+     "build": "26100.1",
+     "reg": {
+      "LdapServerIntegrity": 1,
+      "LdapServerEnforce": 0
+     },
+     "dc": true
+    }
+
+- rule: win ldap signing
+  answer: WARN
+  finding: 'LDAPServerIntegrity is not set: set Domain controller: LDAP server signing requirements to Require signing'
+  config: |-
+    {
+     "build": "20348.1",
+     "reg": {
+      "LdapServerIntegrity": null
+     },
+     "dc": true
+    }
+
+- rule: win ldap signing
+  answer: OK
+  config: |-
+    {
+     "build": "26100.1",
+     "reg": {
+      "LdapServerIntegrity": 1,
+      "LdapServerEnforce": 1
+     },
+     "dc": true
+    }
+
+- rule: win ldap signing
+  answer: OK
+  config: |-
+    {
+     "reg": {
+      "LdapServerIntegrity": 2
+     },
+     "dc": true
+    }
+
+- rule: win ldap signing
+  answer: N/A
+  finding: 'Toner could not read this setting on this computer.'
+  config: |-
+    {}
+
+- rule: win ldap signing
+  answer: N/A
+  finding: 'Toner could not read this setting on this computer.'
+  config: |-
+    {
+     "build": "20348.1",
+     "reg": {
+      "LdapServerIntegrity": 1
+     }
+    }
+
+- rule: win ldap signing
+  answer: N/A
+  finding: 'Toner could not read this setting on this computer.'
+  config: |-
+    {
+     "dc": true
+    }
+
+- rule: win ldap signing
+  answer: N/A
+  finding: 'Toner could not read this setting on this computer.'
+  config: |-
+    {
+     "build": "26100.1",
+     "reg": {
+      "LdapServerIntegrity": 1
+     },
+     "dc": true
+    }
+
+- rule: win spooler
+  answer: WARN
+  finding: 'The Print Spooler service is on: set it to Disabled on domain controllers'
+  config: |-
+    {
+     "reg": {
+      "SpoolerStart": 3
+     },
+     "dc": true
+    }
+
+- rule: win spooler
+  answer: OK
+  config: |-
+    {
+     "reg": {
+      "SpoolerStart": 4
+     },
+     "dc": true
+    }
+
+- rule: win spooler
+  answer: N/A
+  finding: 'Toner could not read this setting on this computer.'
+  config: |-
+    {}
+
+- rule: win spooler
+  answer: N/A
+  finding: 'Toner could not read this setting on this computer.'
+  config: |-
+    {
+     "reg": {
+      "SpoolerStart": 1
+     }
+    }

@@ -1,0 +1,386 @@
+# MikroTik: what each rule answers for a configuration. Every rule has one that breaks it and one that keeps it; see docs/rules.md.
+
+- rule: mt telnet http
+  platform: mikrotik_routeros
+  answer: FAIL
+  finding: 'telnet not disabled: /ip service disable telnet'
+  config: |-
+    /ip service set [ find name=telnet ] disabled=no
+    set ftp disabled=yes
+    set www disabled=yes
+
+- rule: mt telnet http
+  answer: FAIL
+  finding: 'telnet,ftp,www not disabled: /ip service disable telnet,ftp,www'
+  config: |-
+    /ip firewall filter
+
+- rule: mt telnet http
+  platform: mikrotik_routeros
+  answer: OK
+  config: |-
+    /ip service
+    set telnet disabled=yes
+    set ftp disabled=yes
+    set www disabled=yes
+
+- rule: mt telnet http
+  answer: OK
+  config: |-
+    /ip service
+    set telnet disabled=yes
+    set ftp disabled=yes
+    set www disabled=yes
+    add name=telnet disabled=no
+
+- rule: mt api
+  answer: WARN
+  finding: 'api not disabled: /ip service disable api'
+  config: |-
+    /ip firewall filter
+
+- rule: mt api
+  platform: mikrotik_routeros
+  answer: OK
+  config: |-
+    /ip service
+    set api disabled=yes
+
+- rule: mt service address
+  platform: mikrotik_routeros
+  answer: WARN
+  finding: 'ssh without a source address: set address (available-from on RouterOS 7.25 and later) under /ip service'
+  config: |-
+    /ip service
+    set api-ssl disabled=yes
+    set winbox address=10.0.0.0/8
+
+- rule: mt service address
+  answer: WARN
+  finding: 'ssh, winbox, api-ssl without a source address: set address (available-from on RouterOS 7.25 and later) under /ip service'
+  config: |-
+    /ip firewall filter
+
+- rule: mt service address
+  platform: mikrotik_routeros
+  answer: WARN
+  finding: 'ssh, winbox, api-ssl, www-ssl without a source address: set address (available-from on RouterOS 7.25 and later) under /ip service'
+  config: |-
+    /ip service
+    set www-ssl disabled=no
+
+- rule: mt service address
+  platform: mikrotik_routeros
+  answer: WARN
+  finding: 'www-ssl without a source address: set address (available-from on RouterOS 7.25 and later) under /ip service'
+  config: |-
+    /ip service
+    set api-ssl disabled=yes
+    set ssh address=10.0.0.0/8
+    set winbox address=10.0.0.0/8
+    set www-ssl disabled=no
+
+- rule: mt service address
+  platform: mikrotik_routeros
+  answer: OK
+  config: |-
+    /ip service
+    set api-ssl disabled=yes
+    set ssh address=10.0.0.0/8
+    set winbox address=10.0.0.0/8
+
+- rule: mt mac server
+  answer: WARN
+  finding: 'allowed-interface-list all: /tool mac-server set allowed-interface-list=none and /tool mac-server mac-winbox set allowed-interface-list=none'
+  config: |-
+    /ip firewall filter
+
+- rule: mt mac server
+  platform: mikrotik_routeros
+  answer: OK
+  config: |-
+    /tool mac-server
+    set allowed-interface-list=LAN
+    /tool mac-server mac-winbox
+    set allowed-interface-list=LAN
+
+- rule: mt neighbor
+  answer: WARN
+  finding: 'discover-interface-list all: /ip neighbor discovery-settings set discover-interface-list=none'
+  config: |-
+    /ip firewall filter
+
+- rule: mt neighbor
+  platform: mikrotik_routeros
+  answer: OK
+  config: |-
+    /ip neighbor discovery-settings
+    set discover-interface-list=LAN
+
+- rule: mt bandwidth
+  answer: WARN
+  finding: 'bandwidth-server is on: /tool bandwidth-server set enabled=no'
+  config: |-
+    /ip firewall filter
+
+- rule: mt bandwidth
+  platform: mikrotik_routeros
+  answer: OK
+  config: |-
+    /tool bandwidth-server
+    set enabled=no
+
+- rule: mt proxy
+  platform: mikrotik_routeros
+  answer: WARN
+  finding: 'proxy, socks on: set enabled=no under /ip proxy, /ip socks'
+  config: |-
+    /ip proxy
+    set enabled=yes
+    /ip socks
+    set enabled=yes
+
+- rule: mt proxy
+  answer: OK
+  config: |-
+    /ip proxy
+    set enabled=no
+    /ip socks
+    set enabled=no
+    /ip upnp
+    set enabled=no
+
+- rule: mt ssh
+  answer: WARN
+  finding: 'strong-crypto is off: /ip ssh set strong-crypto=yes'
+  config: |-
+    /ip firewall filter
+
+- rule: mt ssh
+  platform: mikrotik_routeros
+  answer: OK
+  config: |-
+    /ip ssh
+    set strong-crypto=yes
+
+- rule: mt firewall
+  answer: WARN
+  finding: 'no drop rule in chain=input: add one under /ip firewall filter'
+  config: |-
+    /ip address
+
+- rule: mt firewall
+  platform: mikrotik_routeros
+  answer: WARN
+  finding: 'no drop rule in chain=input: add one under /ip firewall filter'
+  config: |-
+    /ip firewall filter
+    add action=drop chain=forward comment="drop all not from LAN" \
+
+- rule: mt firewall
+  answer: WARN
+  finding: 'no drop rule in chain=input: add one under /ip firewall filter'
+  config: |-
+    /ip firewall filter
+    add action=drop chain=input src-address-list=bad
+
+- rule: mt firewall
+  answer: OK
+  config: |-
+    /ip firewall filter
+    add action=drop chain=input
+
+- rule: mt firewall
+  answer: OK
+  config: |-
+    /ip firewall filter
+    add action=drop chain=input src-address-list=!mgmt
+
+- rule: mt firewall
+  answer: OK
+  config: |-
+    /ip firewall filter
+    add action=drop chain=input connection-state=new
+
+- rule: mt ipv6 firewall
+  answer: WARN
+  finding: 'no drop rule in chain=input: add one under /ipv6 firewall filter, or set disable-ipv6=yes under /ipv6 settings'
+  config: |-
+    /ip address
+    /ipv6 address
+    add from-pool=isp interface=bridge
+
+- rule: mt ipv6 firewall
+  answer: OK
+  config: |-
+    /ip address
+    /ipv6 address
+    add from-pool=isp interface=bridge
+    /ipv6 settings
+    set disable-ipv6=yes
+
+- rule: mt dns
+  answer: WARN
+  finding: 'allow-remote-requests is on with no drop rule in chain=input: add one, or set allow-remote-requests=no under /ip dns'
+  config: |-
+    /ip dns
+    set allow-remote-requests=yes
+
+- rule: mt dns
+  answer: OK
+  config: |-
+    /ip dns
+    set allow-remote-requests=yes
+    /ip firewall filter
+    add action=drop chain=input in-interface-list=!LAN
+
+- rule: mt snmp public
+  platform: mikrotik_routeros
+  answer: FAIL
+  finding: 'community public: name is public or private; community <masked>: write-access=yes: rename the community and set write-access=no under /snmp community'
+  config: |-
+    /snmp
+    set enabled=yes
+    /snmp community
+    add name=s3cr3t write-access=yes
+
+- rule: mt snmp public
+  platform: mikrotik_routeros
+  answer: FAIL
+  finding: 'community public: name is public or private; community private: name is public or private and write-access=yes: rename the community and set write-access=no under /snmp community'
+  config: |-
+    /snmp
+    set enabled=yes
+    /snmp community
+    add name=private write-access=yes
+
+- rule: mt snmp public
+  platform: mikrotik_routeros
+  answer: OK
+  config: |-
+    /snmp
+    set enabled=yes
+    /snmp community
+    set [ find default=yes ] addresses=10.0.0.0/8 authentication-protocol=SHA1 name=mon7f3 security=authorized
+
+- rule: mt snmp public
+  answer: OK
+  config: |-
+    /snmp
+    set enabled=yes
+    /snmp community
+    set [ find default=yes ] name=k3Jx9 write-access=no
+    add name=ops write-access=no
+
+- rule: mt snmp public
+  answer: OK
+  config: |-
+    /snmp
+    set enabled=yes
+    /snmp community
+    remove [ find default=yes ]
+    add name=ops write-access=no
+
+- rule: mt snmp public
+  answer: OK
+  config: |-
+    /ip firewall filter
+
+- rule: mt snmp public
+  platform: mikrotik_routeros
+  answer: N/A
+  finding: 'whether it is public or private cannot be told, the stored backup masks it (Settings > Config backups)'
+  config: |-
+    /snmp
+    set enabled=yes
+    /snmp community
+    set [ find default=yes ] addresses=10.0.0.0/8 authentication-protocol=SHA1 name=<masked> security=authorized
+
+- rule: mt snmp public
+  answer: FAIL
+  finding: 'community public: name is public or private: rename the community and set write-access=no under /snmp community'
+  config: |-
+    /snmp
+    set enabled=yes
+    /snmp community
+    add name=ops write-access=no
+    set [ find name=ops ] name=k3Jx9
+
+- rule: mt snmp addresses
+  platform: mikrotik_routeros
+  answer: WARN
+  finding: '2 of 2 communities on 0.0.0.0/0: set addresses= under /snmp community'
+  config: |-
+    /snmp
+    set enabled=yes
+    /snmp community
+    add name=s3cr3t write-access=yes
+
+- rule: mt snmp addresses
+  platform: mikrotik_routeros
+  answer: OK
+  config: |-
+    /snmp
+    set enabled=yes
+    /snmp community
+    set [ find default=yes ] addresses=10.0.0.0/8 authentication-protocol=SHA1 name=mon7f3 security=authorized
+
+- rule: mt snmp v2c
+  platform: mikrotik_routeros
+  answer: WARN
+  finding: '2 communities without security=authorized or private: set security= and authentication-protocol= under /snmp community'
+  config: |-
+    /snmp
+    set enabled=yes
+    /snmp community
+    add name=s3cr3t write-access=yes
+
+- rule: mt snmp v2c
+  platform: mikrotik_routeros
+  answer: OK
+  config: |-
+    /snmp
+    set enabled=yes
+    /snmp community
+    set [ find default=yes ] addresses=10.0.0.0/8 authentication-protocol=SHA1 name=mon7f3 security=authorized
+
+- rule: mt syslog
+  answer: WARN
+  finding: 'no remote logging action: add target=remote under /system logging action and use it in /system logging'
+  config: |-
+    /ip firewall filter
+
+- rule: mt syslog
+  platform: mikrotik_routeros
+  answer: WARN
+  finding: 'no remote logging action: add target=remote under /system logging action and use it in /system logging'
+  config: |-
+    /system logging action
+    set 3 remote=0.0.0.0
+
+- rule: mt syslog
+  platform: mikrotik_routeros
+  answer: OK
+  config: |-
+    /system logging action
+    set 3 remote=10.0.0.5
+
+- rule: mt syslog
+  platform: mikrotik_routeros
+  answer: OK
+  config: |-
+    /system logging action
+    add name=remote1 remote=10.0.0.5 target=remote
+
+- rule: mt ntp
+  answer: WARN
+  finding: 'NTP client not enabled: /system ntp client set enabled=yes'
+  config: |-
+    /ip firewall filter
+
+- rule: mt ntp
+  platform: mikrotik_routeros
+  answer: OK
+  config: |-
+    /system ntp client
+    set enabled=yes

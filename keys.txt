@@ -1,0 +1,1 @@
+# The public keys a release may be signed with, one a line: the same as KEYS in Toner's core/rulepack.py. docs/publishing.md says how to make one.

@@ -1,0 +1,240 @@
+# Palo Alto. See docs/rules.md for what each line means.
+vendor: paloalto
+name: 'Palo Alto'
+config: 'PAN-OS'
+format: panos
+
+sources:                    # the vendor's own pages, named by the rules below
+  admin-access:
+    title: 'Palo Alto Networks: Administrative Access Best Practices'
+    url: https://docs.paloaltonetworks.com/best-practices/10-1/administrative-access-best-practices/administrative-access-best-practices/deploy-administrative-access-best-practices
+  interface-management:
+    title: 'Use Interface Management Profiles to Restrict Access'
+    url: https://docs.paloaltonetworks.com/ngfw/networking/configure-interfaces/use-interface-management-profiles-to-restrict-access
+  security-rules:
+    title: 'Security Policy Rule Best Practices'
+    url: https://docs.paloaltonetworks.com/best-practices/security-policy-best-practices/security-policy-best-practices/deploy-security-policy-best-practices/security-policy-rule-best-practices
+  device-setup:
+    title: 'PAN-OS Help: Device > Setup > Management'
+    url: https://docs.paloaltonetworks.com/ngfw/help/10-2/device/device-setup-management
+  services:
+    title: 'PAN-OS Help: Global Services Settings'
+    url: https://docs.paloaltonetworks.com/pan-os/10-1/pan-os-web-interface-help/device/device-setup-services/global-services-settings
+  tls-profile:
+    title: 'Configure an SSL/TLS Service Profile'
+    url: https://docs.paloaltonetworks.com/pan-os/11-1/pan-os-admin/certificate-management/configure-an-ssltls-service-profile
+  syslog:
+    title: 'Configure Syslog Monitoring'
+    url: https://docs.paloaltonetworks.com/ngfw/administration/monitoring/use-syslog-for-monitoring/configure-syslog-monitoring
+  snmp-traps:
+    title: 'Forward Traps to an SNMP Manager'
+    url: https://docs.paloaltonetworks.com/pan-os/11-1/pan-os-admin/monitoring/snmp-monitoring-and-traps/forward-traps-to-an-snmp-manager
+  ldap:
+    title: 'PAN-OS Help: Device > Server Profiles > LDAP'
+    url: https://docs.paloaltonetworks.com/pan-os/11-1/pan-os-web-interface-help/device/device-server-profiles-ldap
+
+rules:
+- id: pa telnet http
+  name: 'Telnet or HTTP management on'
+  severity: FAIL
+  why: 'Both send the administrator''s password in clear text.'
+  fix: 'Clear Telnet and HTTP under Device > Setup > Interfaces > Management, and in every interface management profile.'
+  links: [interface-management, admin-access]
+  plain:
+    problem: 'Device sign-ins sent unencrypted'
+    meaning: 'Someone on the network can read the password.'
+  script: telnet_http
+
+- id: pa rule any
+  name: 'Rule allowing everything'
+  severity: FAIL
+  why: 'A rule that allows everything leaves what is behind the firewall unprotected.'
+  fix: 'Limit the rule to the addresses, applications and services that are needed, or disable it.'
+  links: [security-rules]
+  plain:
+    problem: 'A firewall rule that lets everything through'
+    meaning: 'The firewall does not protect what is behind it.'
+  script: rule_any
+
+- id: pa permitted ip
+  name: 'Management with no permitted IPs'
+  severity: WARN
+  why: 'Without permitted addresses, everyone who reaches the interface can try to sign in.'
+  fix: >-
+    Add the management networks to Permitted IP Addresses on the management interface and in each interface management profile that allows HTTPS
+    or SSH.
+  links: [interface-management, admin-access]
+  script: permitted_ip
+
+- id: pa default admin
+  name: 'Default "admin" account present'
+  severity: WARN
+  why: 'Everyone knows this name, so only the password has to be guessed.'
+  fix: 'Create another superuser, sign in with it, then delete admin.'
+  links: [admin-access]
+  check:
+    forbid: './/mgt-config/users/entry[@name=''admin'']'
+    finding: 'account "admin" exists'
+
+- id: pa lockout
+  name: 'No admin lockout'
+  severity: WARN
+  why: 'Without a limit, passwords can be guessed for as long as it takes.'
+  fix: 'Set Failed Attempts and Lockout Time under Device > Setup > Management > Authentication Settings.'
+  links: [device-setup, admin-access]
+  script: lockout
+
+- id: pa idle timeout
+  name: 'Idle timeout never'
+  severity: WARN
+  why: 'A session that never ends stays signed in for whoever comes to the keyboard next.'
+  fix: 'Set Idle Timeout to 10 minutes or less under Device > Setup > Management > Authentication Settings.'
+  links: [device-setup, admin-access]
+  check:
+    setting: ['.//deviceconfig/setting/management/idle-timeout']
+    is_not: '0'
+    finding: 'idle-timeout 0 (never)'
+
+- id: pa password complexity
+  name: 'Password complexity off'
+  severity: WARN
+  why: 'Without it an administrator can choose any password, however short.'
+  fix: 'Turn on Minimum Password Complexity under Device > Setup > Management.'
+  links: [device-setup]
+  check:
+    setting: ['.//mgt-config/password-complexity/enabled']
+    is: 'yes'
+    finding: 'password-complexity is not enabled'
+
+- id: pa tls
+  name: 'TLS below 1.2 on the web UI'
+  severity: WARN
+  why: 'TLS 1.0 and 1.1 are outdated and have known weaknesses.'
+  fix: 'Create an SSL/TLS service profile with TLSv1.2 or later as the minimum, and choose it under Device > Setup > Management > General Settings.'
+  links: [tls-profile]
+  script: tls
+
+- id: pa log forwarding
+  name: 'System logs not forwarded'
+  severity: WARN
+  why: 'Logs kept only on the firewall are overwritten in time, and lost with it.'
+  fix: 'Forward the system log to a syslog server or Panorama under Device > Log Settings.'
+  links: [syslog]
+  script: log_forwarding
+
+- id: pa ntp
+  name: 'No NTP server'
+  severity: WARN
+  why: 'With a clock that drifts, log times are wrong and certificates can fail.'
+  fix: 'Set the NTP servers under Device > Setup > Services.'
+  links: [services]
+  script: ntp
+
+- id: pa snmp v2c
+  name: 'SNMP v2c in use'
+  severity: WARN
+  why: 'Version 2c sends the community and all the answers in clear text.'
+  fix: 'Choose V3 under Device > Setup > Operations > SNMP Setup, with a user that has authentication and privacy passwords.'
+  links: [admin-access]
+  check:
+    forbid: './/deviceconfig/system/snmp-setting/access-setting/version/v2c'
+    finding: 'snmp-setting version v2c'
+
+- id: pa snmp public
+  name: 'SNMP community public or private'
+  severity: FAIL
+  why: 'public and private are the first communities that are tried.'
+  fix: 'Change the community under Device > Setup > Operations > SNMP Setup, or move to V3.'
+  links: [admin-access]
+  plain:
+    problem: 'Devices that can be read or changed with a well-known password'
+    meaning: 'Anyone on the network can try it.'
+  script: snmp_public
+
+- id: pa idle long
+  name: 'Idle timeout over 10 minutes'
+  severity: WARN
+  why: 'A session left open for long stays signed in for whoever comes to the keyboard next.'
+  fix: 'Set Idle Timeout to 10 minutes or less under Device > Setup > Management > Authentication Settings.'
+  links: [device-setup]
+  script: idle_long
+
+- id: pa password length
+  name: 'Password minimum under 15'
+  severity: WARN
+  why: 'Short passwords are guessed quickly.'
+  fix: 'Set Minimum Length to 15 under Device > Setup > Management > Minimum Password Complexity.'
+  links: [device-setup]
+  script: password_length
+
+- id: pa password chars
+  name: 'Password character rules off'
+  severity: WARN
+  why: 'Without character rules, simple words are accepted as passwords.'
+  fix: >-
+    Set Minimum Uppercase Letters, Lowercase Letters, Numeric Letters and Special Characters to 1 under Device > Setup > Management > Minimum
+    Password Complexity.
+  links: [device-setup]
+  script: password_chars
+
+- id: pa banner
+  name: 'No login banner'
+  severity: WARN
+  why: 'A notice before sign-in says that only authorised use is allowed, which some countries need before misuse can be acted on.'
+  fix: 'Set Login Banner under Device > Setup > Management > General Settings.'
+  links: [device-setup]
+  check:
+    setting: ['.//deviceconfig/system/login-banner']
+    is_not: ''
+    finding: 'no login-banner: set Login Banner (Device > Setup > Management > General Settings)'
+
+- id: pa ntp auth
+  name: 'NTP not authenticated'
+  severity: WARN
+  why: 'Without authentication, someone who can answer as the time server can change the firewall''s clock.'
+  fix: 'Set Authentication Type to Symmetric Key or Autokey for each NTP server under Device > Setup > Services.'
+  links: [services]
+  script: ntp_auth
+
+- id: pa ntp second
+  name: 'Only one NTP server'
+  severity: WARN
+  why: 'With one server, the clock drifts when it is away.'
+  fix: 'Set a Secondary NTP Server under Device > Setup > Services.'
+  links: [services]
+  check:
+    setting: ['.//deviceconfig/system/ntp-servers/secondary-ntp-server/ntp-server-address']
+    is_not: ''
+    finding: 'no secondary-ntp-server: set Secondary NTP Server (Device > Setup > Services)'
+
+- id: pa config log
+  name: 'Config logs not forwarded'
+  severity: WARN
+  why: 'Without it there is no record on another system of who changed what.'
+  fix: 'Forward the configuration log to a syslog server or Panorama under Device > Log Settings.'
+  links: [syslog]
+  script: config_log
+
+- id: pa snmp trap
+  name: 'SNMP traps on v2c'
+  severity: WARN
+  why: 'Traps sent as version 2c show the community and their contents in clear text.'
+  fix: 'Set Version to V3 in the SNMP Trap server profile.'
+  links: [snmp-traps]
+  script: snmp_trap
+
+- id: pa ldap ssl
+  name: 'LDAP without SSL'
+  severity: WARN
+  why: 'Plain LDAP sends passwords in clear text.'
+  fix: 'Turn on Require SSL/TLS secured connection in the LDAP server profile.'
+  links: [ldap]
+  script: ldap_ssl
+
+- id: pa syslog udp
+  name: 'Syslog over UDP'
+  severity: WARN
+  why: 'Logs sent over UDP can be read and changed on the way, and lost without notice.'
+  fix: 'Set Transport to SSL in the syslog server profile.'
+  links: [syslog]
+  script: syslog_udp

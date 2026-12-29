@@ -1,0 +1,950 @@
+# Cisco (IOS, IOS XE, NX-OS, ASA): what each rule answers for a configuration. Every rule has one that breaks it and one that keeps it; see docs/rules.md.
+
+- rule: telnet
+  platform: cisco_asa
+  answer: FAIL
+  finding: '1 telnet line allow it: telnet 10.0.0.0 255.255.255.0 inside'
+  config: |-
+    telnet 10.0.0.0 255.255.255.0 inside
+
+- rule: telnet
+  platform: cisco_nxos
+  answer: FAIL
+  finding: 'feature telnet is on'
+  config: |-
+    feature telnet
+
+- rule: telnet
+  platform: cisco_ios
+  answer: FAIL
+  finding: 'line vty 0 4 has no transport input (the default allows telnet)'
+  config: |-
+    line vty 0 4
+
+- rule: telnet
+  platform: cisco_ios
+  answer: FAIL
+  finding: 'line vty 0 4: transport input telnet ssh; line vty 5 15: transport input all'
+  config: |-
+    line vty 0 4
+     transport input telnet ssh
+    line vty 5 15
+     transport input all
+
+- rule: telnet
+  platform: cisco_xe
+  answer: OK
+  config: |-
+    line vty 0 4
+     transport input ssh
+
+- rule: http
+  platform: cisco_ios
+  answer: FAIL
+  finding: 'ip http server is on'
+  config: |-
+    ip http server
+
+- rule: http
+  platform: cisco_ios
+  answer: OK
+  config: |-
+    no ip http server
+    ip http secure-server
+
+- rule: web ui
+  platform: cisco_ios
+  answer: FAIL
+  finding: 'ip http secure-server is on with no ip http access-class: add one, or set no ip http secure-server'
+  config: |-
+    ip http secure-server
+
+- rule: web ui
+  platform: cisco_xe
+  answer: OK
+  config: |-
+    ip http secure-server
+    ip http access-class 10
+
+- rule: snmp community
+  platform: cisco_nxos
+  answer: FAIL
+  finding: 'read-write community: snmp-server community <masked>'
+  config: |-
+    snmp-server community s3cret group network-admin
+
+- rule: snmp community
+  platform: cisco_asa
+  answer: FAIL
+  finding: 'well-known community: snmp-server community <masked>'
+  config: |-
+    snmp-server community public
+
+- rule: snmp community
+  platform: cisco_asa
+  answer: FAIL
+  finding: 'well-known community: snmp-server host inside <masked>'
+  config: |-
+    snmp-server host inside 10.0.0.5 community public version 2c
+
+- rule: snmp community
+  platform: cisco_ios
+  answer: OK
+  config: |-
+    snmp-server community x RO
+
+- rule: snmp community
+  platform: cisco_asa
+  answer: N/A
+  finding: '1 community; whether one is public or private cannot be told, the ASA prints it as *****'
+  config: |-
+    snmp-server community *****
+
+- rule: snmp community
+  platform: cisco_asa
+  answer: N/A
+  finding: '1 community; whether one is public, private or read-write cannot be told, the stored backup masks it (Settings > Config backups)'
+  config: |-
+    snmp-server host inside <masked>
+
+- rule: snmp community
+  platform: cisco_ios
+  answer: N/A
+  finding: '1 community; whether one is public, private or read-write cannot be told, the stored backup masks it (Settings > Config backups)'
+  config: |-
+    snmp-server community <masked> RO 10
+    snmp-server host 10.0.0.5 <masked>
+
+- rule: snmp community
+  platform: cisco_asa
+  answer: N/A
+  finding: '2 communities; whether one is public or private cannot be told, the ASA prints it as *****'
+  config: |-
+    snmp-server host inside 10.0.0.5 community ***** version 2c
+    snmp-server community *****
+
+- rule: snmp community
+  platform: cisco_ios
+  answer: N/A
+  finding: '2 communities; whether one is public, private or read-write cannot be told, the stored backup masks it (Settings > Config backups)'
+  config: |-
+    snmp-server community <masked>
+    snmp-server community <masked>
+
+- rule: enable password
+  platform: cisco_ios
+  answer: FAIL
+  finding: 'enable password is set and enable secret is not'
+  config: |-
+    enable password <masked>
+
+- rule: enable password
+  platform: cisco_ios
+  answer: OK
+  config: |-
+    enable secret 9 $9$abc
+
+- rule: vty login
+  platform: cisco_ios
+  answer: FAIL
+  finding: 'aaa new-model is off'
+  config: ''
+
+- rule: vty login
+  platform: cisco_xe
+  answer: FAIL
+  finding: 'no login on line vty 0 4'
+  config: |-
+    aaa new-model
+    line vty 0 4
+     no login
+
+- rule: vty login
+  platform: cisco_ios
+  answer: FAIL
+  finding: 'no login on line vty 0 4, line vty 5 15; aaa new-model is off'
+  config: |-
+    line vty 0 4
+    line vty 5 15
+
+- rule: vty login
+  platform: cisco_xe
+  answer: FAIL
+  finding: 'no login on line vty 0 4; aaa new-model is off'
+  config: |-
+    line vty 0 4
+
+- rule: vty login
+  platform: cisco_xe
+  answer: OK
+  config: |-
+    aaa new-model
+    line vty 0 4
+
+- rule: acl any
+  platform: cisco_asa
+  answer: FAIL
+  finding: '1 line permits everything: access-list acl_x extended permit ip any any'
+  config: |-
+    access-list acl_x extended permit ip any any
+    access-group acl_x in interface dmz
+
+- rule: acl any
+  platform: cisco_asa
+  answer: FAIL
+  finding: '1 line permits everything: access-list acl_x extended permit ip any any log'
+  config: |-
+    access-list acl_x extended permit ip any any log
+    access-group acl_x in interface outside
+
+- rule: acl any
+  platform: cisco_asa
+  answer: FAIL
+  finding: '1 line permits everything: access-list acl_x extended permit ip any any log warnings interval 60'
+  config: |-
+    access-list acl_x extended permit ip any any log warnings interval 60
+    access-group acl_x in interface outside
+
+- rule: acl any
+  platform: cisco_asa
+  answer: FAIL
+  finding: '1 line permits everything: access-list outside_in extended permit ip any any'
+  config: |-
+    access-list outside_in extended permit ip any any
+    access-group outside_in in interface outside
+
+- rule: acl any
+  platform: cisco_asa
+  answer: OK
+  config: |-
+    interface GigabitEthernet0/1
+     nameif inside
+     security-level 100
+    access-list acl_x extended permit ip any any
+    access-group acl_x in interface inside
+
+- rule: type 7
+  platform: cisco_ios
+  answer: WARN
+  finding: 'service password-encryption is off'
+  config: ''
+
+- rule: type 7
+  platform: cisco_xe
+  answer: WARN
+  finding: 'type 7 (reversible) secrets: neighbor 10.0.0.10 password <masked>'
+  config: |-
+    router bgp 65000
+     neighbor 10.0.0.10 password 7 0822455D0A16
+
+- rule: type 7
+  platform: cisco_xe
+  answer: WARN
+  finding: 'type 7 (reversible) secrets: username admin password <masked>'
+  config: |-
+    username admin password 7 0822455D0A16
+
+- rule: type 7
+  platform: cisco_ios
+  answer: OK
+  config: |-
+    service password-encryption
+    username admin secret 9 $9$abc
+
+- rule: type 7
+  platform: cisco_ios
+  answer: N/A
+  finding: 'service password-encryption is on; whether type 7 secrets remain cannot be told, the stored backup masks it (Settings > Config backups)'
+  config: |-
+    service password-encryption
+    enable secret <masked>
+
+- rule: type 5
+  platform: cisco_ios
+  answer: WARN
+  finding: 'type 5 (MD5) secrets: enable secret <masked>'
+  config: |-
+    enable secret 5 $1$abcd
+
+- rule: type 5
+  platform: cisco_xe
+  answer: OK
+  config: |-
+    enable secret 9 $9$abc
+    username admin privilege 15 secret 9 $9$abc
+
+- rule: type 5
+  platform: cisco_ios
+  answer: N/A
+  finding: 'whether type 5 secrets remain cannot be told, the stored backup masks it (Settings > Config backups)'
+  config: |-
+    enable secret <masked>
+
+- rule: ssh version
+  platform: cisco_ios
+  answer: WARN
+  finding: 'ip ssh version 2 is not set'
+  config: ''
+
+- rule: ssh version
+  platform: cisco_asa
+  answer: WARN
+  finding: 'ssh version 2 is not set'
+  config: ''
+
+- rule: ssh version
+  platform: cisco_asa
+  answer: OK
+  config: |-
+    ASA Version 9.16(4)
+
+- rule: exec-timeout
+  platform: cisco_asa
+  answer: WARN
+  finding: 'console timeout 0 (the default) never times out'
+  config: ''
+
+- rule: exec-timeout
+  platform: cisco_asa
+  answer: WARN
+  finding: 'console timeout 0 never times out'
+  config: |-
+    console timeout 0
+
+- rule: exec-timeout
+  platform: cisco_ios
+  answer: WARN
+  finding: 'line con 0: exec-timeout 0 0 never times out'
+  config: |-
+    line con 0
+     exec-timeout 0 0
+
+- rule: exec-timeout
+  platform: cisco_ios
+  answer: WARN
+  finding: 'line vty 0 4: exec-timeout 0 0 never times out'
+  config: |-
+    line vty 0 4
+     exec-timeout 0 0
+
+- rule: exec-timeout
+  platform: cisco_ios
+  answer: WARN
+  finding: 'line vty 0 4: exec-timeout 10 30 is over 10 minutes'
+  config: |-
+    line vty 0 4
+     exec-timeout 10 30
+
+- rule: exec-timeout
+  platform: cisco_ios
+  answer: OK
+  config: |-
+    line con 0
+     exec-timeout 10 0
+    line vty 0 4
+     exec-timeout 5 0
+
+- rule: exec-timeout
+  platform: cisco_ios
+  answer: OK
+  config: |-
+    line con 0
+     exec-timeout 10 0
+    line 0/0/0
+     exec-timeout 0 0
+
+- rule: exec-timeout
+  platform: cisco_asa
+  answer: OK
+  config: |-
+    console timeout 15
+
+- rule: access-class
+  platform: cisco_asa
+  answer: WARN
+  finding: 'management from anywhere: ssh 0.0.0.0 0.0.0.0 outside'
+  config: |-
+    ssh 0.0.0.0 0.0.0.0 outside
+
+- rule: access-class
+  platform: cisco_nxos
+  answer: WARN
+  finding: 'no access-class on line vty'
+  config: |-
+    line vty
+
+- rule: access-class
+  platform: cisco_xe
+  answer: WARN
+  finding: 'no access-class on line vty 0 4'
+  config: |-
+    line vty 0 4
+
+- rule: access-class
+  platform: cisco_ios
+  answer: WARN
+  finding: 'no access-class on line vty 0 4, line vty 5 15'
+  config: |-
+    line vty 0 4
+    line vty 5 15
+
+- rule: access-class
+  platform: cisco_ios
+  answer: OK
+  config: |-
+    line vty 0 4
+     access-class 10 in
+
+- rule: lockout
+  platform: cisco_ios
+  answer: WARN
+  finding: 'aaa local authentication attempts max-fail is not set'
+  config: ''
+
+- rule: lockout
+  platform: cisco_ios
+  answer: OK
+  config: |-
+    login block-for 900 attempts 3 within 120
+
+- rule: accounting
+  platform: cisco_ios
+  answer: WARN
+  finding: 'no aaa accounting'
+  config: ''
+
+- rule: accounting
+  platform: cisco_ios
+  answer: OK
+  config: |-
+    aaa accounting exec default start-stop group tacacs+
+
+- rule: banner
+  platform: cisco_ios
+  answer: WARN
+  finding: 'no banner login or banner motd'
+  config: ''
+
+- rule: banner
+  platform: cisco_asa
+  answer: OK
+  config: |-
+    banner motd Keep out
+
+- rule: logging
+  platform: cisco_asa
+  answer: WARN
+  finding: 'logging host is set but logging enable is not, so nothing is sent'
+  config: |-
+    logging host inside 10.0.0.5
+
+- rule: logging
+  platform: cisco_ios
+  answer: WARN
+  finding: 'no logging host'
+  config: ''
+
+- rule: logging
+  platform: cisco_asa
+  answer: OK
+  config: |-
+    logging enable
+    logging host inside 10.0.0.5
+
+- rule: log debug
+  platform: cisco_asa
+  answer: WARN
+  finding: 'logging trap debugging (level 7)'
+  config: |-
+    logging trap debugging
+
+- rule: log debug
+  platform: cisco_xe
+  answer: OK
+  config: |-
+    logging host 10.0.0.5
+    logging trap informational
+
+- rule: log timestamps
+  platform: cisco_asa
+  answer: WARN
+  finding: 'logging timestamp is not set'
+  config: ''
+
+- rule: log timestamps
+  platform: cisco_ios
+  answer: WARN
+  finding: 'service timestamps log datetime is not set'
+  config: ''
+
+- rule: log timestamps
+  platform: cisco_ios
+  answer: OK
+  config: |-
+    service timestamps log datetime msec
+
+- rule: ntp
+  platform: cisco_ios
+  answer: WARN
+  finding: 'no ntp server'
+  config: ''
+
+- rule: ntp
+  platform: cisco_nxos
+  answer: OK
+  config: |-
+    ntp server 10.0.0.1
+
+- rule: ntp auth
+  platform: cisco_nxos
+  answer: WARN
+  finding: 'ntp authenticate and ntp trusted-key not set'
+  config: |-
+    ntp server 10.0.0.1
+
+- rule: ntp auth
+  platform: cisco_ios
+  answer: WARN
+  finding: 'ntp trusted-key not set'
+  config: |-
+    ntp authenticate
+    ntp server 10.0.0.6 key 1
+
+- rule: ntp auth
+  platform: cisco_ios
+  answer: OK
+  config: |-
+    ntp authenticate
+    ntp trusted-key 1
+    ntp server 10.0.0.6 key 1
+
+- rule: ntp auth
+  platform: cisco_ios
+  answer: OK
+  config: ''
+
+- rule: services
+  platform: cisco_ios
+  answer: WARN
+  finding: 'ip source-route is on (the default)'
+  config: ''
+
+- rule: services
+  platform: cisco_ios
+  answer: WARN
+  finding: 'ip source-route is on (the default); service tcp-small-servers is on; ip finger is on; ip directed-broadcast is on'
+  config: |-
+    ip finger
+    service tcp-small-servers
+    interface GigabitEthernet0/1
+     ip directed-broadcast
+
+- rule: services
+  platform: cisco_ios
+  answer: OK
+  config: |-
+    no ip source-route
+    no service pad
+    interface Vlan10
+     no ip directed-broadcast
+
+- rule: smart install
+  platform: cisco_ios
+  answer: WARN
+  finding: 'no vstack is not set (Smart Install is on by default on IOS switches)'
+  config: |-
+    spanning-tree mode pvst
+
+- rule: smart install
+  platform: cisco_ios
+  answer: OK
+  config: |-
+    interface GigabitEthernet1/0/1
+     switchport mode access
+    no vstack
+
+- rule: smart install
+  platform: cisco_ios
+  answer: N/A
+  finding: 'Not a switch configuration.'
+  config: ''
+
+- rule: snmp acl
+  platform: cisco_ios
+  answer: WARN
+  finding: '1 of 1 without an access list: snmp-server community <masked>'
+  config: |-
+    snmp-server community x RO
+
+- rule: snmp acl
+  platform: cisco_nxos
+  answer: WARN
+  finding: '1 of 2 without an access list: snmp-server community <masked>'
+  config: |-
+    snmp-server community a1 group network-operator
+    snmp-server community b2 group network-operator
+    snmp-server community a1 use-acl SNMP
+
+- rule: snmp acl
+  platform: cisco_nxos
+  answer: OK
+  config: |-
+    snmp-server community b2 use-ipv4acl X use-ipv6acl Y
+
+- rule: snmp acl
+  platform: cisco_ios
+  answer: OK
+  config: |-
+    snmp-server community x view v RO 10
+
+- rule: snmp acl
+  platform: cisco_ios
+  answer: N/A
+  finding: '1 community; whether each has an access list cannot be told, the stored backup masks it (Settings > Config backups)'
+  config: |-
+    snmp-server community <masked>
+
+- rule: snmp acl
+  platform: cisco_ios
+  answer: N/A
+  finding: '2 communities; whether each has an access list cannot be told, the stored backup masks it (Settings > Config backups)'
+  config: |-
+    snmp-server community <masked>
+    snmp-server community <masked>
+
+- rule: snmp v2c
+  platform: cisco_ios
+  answer: WARN
+  finding: '1 community (version 1 or 2c); 0 SNMPv3 users'
+  config: |-
+    snmp-server community x RO
+
+- rule: snmp v2c
+  platform: cisco_asa
+  answer: WARN
+  finding: '2 communities (version 1 or 2c); 0 SNMPv3 users'
+  config: |-
+    snmp-server host inside 10.0.0.5 community ***** version 2c
+    snmp-server community *****
+
+- rule: snmp v2c
+  platform: cisco_ios
+  answer: OK
+  config: |-
+    snmp-server group ops v3 priv
+    snmp-server user nms ops v3 auth sha abc priv aes 128 abc
+
+- rule: snmp v2c
+  platform: cisco_asa
+  answer: N/A
+  finding: 'whether version 1 or 2c is in use cannot be told, the stored backup masks it (Settings > Config backups)'
+  config: |-
+    snmp-server host inside <masked>
+
+- rule: icmp redirects
+  platform: cisco_ios
+  answer: WARN
+  finding: '1 of 1 routed interfaces without no ip redirects: interface GigabitEthernet0/0; 1 of 1 routed interfaces without no ip proxy-arp: interface GigabitEthernet0/0'
+  config: |-
+    interface GigabitEthernet0/0
+     ip address 10.0.0.1 255.255.255.0
+
+- rule: icmp redirects
+  platform: cisco_xe
+  answer: WARN
+  finding: '1 of 2 routed interfaces without no ip redirects: interface Vlan1; 1 of 2 routed interfaces without no ip proxy-arp: interface Vlan1'
+  config: |-
+    interface Vlan1
+     ip address 10.0.0.2 255.255.255.0
+    interface Vlan10
+     ip address 10.0.10.1 255.255.255.0
+     no ip redirects
+     no ip proxy-arp
+
+- rule: icmp redirects
+  platform: cisco_ios
+  answer: OK
+  config: |-
+    interface Vlan10
+     ip address 10.0.10.1 255.255.255.0
+     no ip redirects
+     no ip proxy-arp
+
+- rule: routing auth
+  platform: cisco_nxos
+  answer: WARN
+  finding: 'interface Vlan10: vrrp 10 without authentication'
+  config: |-
+    interface Vlan10
+      hsrp version 2
+      vrrp 10
+        address 10.0.10.254
+
+- rule: routing auth
+  platform: cisco_nxos
+  answer: WARN
+  finding: 'router bgp 65000: 1 neighbor without a password'
+  config: |-
+    feature bgp
+    router bgp 65000
+      neighbor 10.0.0.9
+        remote-as 65001
+      neighbor 10.0.0.10
+        remote-as 65002
+        password 3 abc
+
+- rule: routing auth
+  platform: cisco_xe
+  answer: WARN
+  finding: 'router bgp 65000: 1 neighbor without a password; router ospf 1: no authentication; interface Vlan10: standby 1 without authentication'
+  config: |-
+    interface Vlan10
+     standby 1 ip 10.0.10.254
+    router ospf 1
+    router bgp 65000
+     neighbor 10.0.0.9 remote-as 65001
+
+- rule: routing auth
+  platform: cisco_ios
+  answer: OK
+  config: |-
+    router bgp 65000
+     neighbor 10.0.0.9 remote-as 65001
+     neighbor 10.0.0.9 password 7 abc
+
+- rule: routing auth
+  platform: cisco_nxos
+  answer: OK
+  config: |-
+    interface Vlan10
+      vrrp 10
+        address 10.0.10.254
+        authentication text abc
+
+- rule: routing auth
+  platform: cisco_ios
+  answer: OK
+  config: |-
+    interface Vlan10
+     standby 10 ip 10.0.10.254
+     standby 10 authentication md5 key-string abc
+     standby 11 preempt
+
+- rule: routing auth
+  platform: cisco_xe
+  answer: OK
+  config: |-
+    router ospf 1
+     area 0 authentication message-digest
+
+- rule: threat detection
+  platform: cisco_asa
+  answer: WARN
+  finding: 'TCP sequence randomization is off'
+  config: |-
+    ASA Version 9.16(4)
+    threat-detection basic-threat
+    policy-map global_policy
+     class class-default
+      set connection random-sequence-number disable
+
+- rule: threat detection
+  platform: cisco_asa
+  answer: WARN
+  finding: 'threat-detection basic-threat is off'
+  config: |-
+    no threat-detection basic-threat
+
+- rule: threat detection
+  platform: cisco_asa
+  answer: OK
+  config: |-
+    ASA Version 9.16(4)
+    threat-detection basic-threat
+
+- rule: dhcp snooping
+  platform: cisco_nxos
+  answer: WARN
+  finding: 'feature dhcp with ip dhcp snooping is not set'
+  config: |-
+    ip dhcp snooping
+    ip dhcp snooping vlan 10
+    interface Ethernet1/1
+      switchport
+
+- rule: dhcp snooping
+  platform: cisco_xe
+  answer: WARN
+  finding: 'ip dhcp snooping is not set'
+  config: |-
+    interface GigabitEthernet1/0/48
+     switchport mode trunk
+
+- rule: dhcp snooping
+  platform: cisco_xe
+  answer: WARN
+  finding: 'ip dhcp snooping is on but ip dhcp snooping vlan is not set, so no VLAN is covered'
+  config: |-
+    ip dhcp snooping
+    interface GigabitEthernet1/0/1
+     switchport mode access
+
+- rule: dhcp snooping
+  platform: cisco_nxos
+  answer: OK
+  config: |-
+    feature dhcp
+    ip dhcp snooping vlan 10
+    ip dhcp snooping
+    interface GigabitEthernet1/0/1
+     switchport mode access
+
+- rule: dhcp snooping
+  platform: cisco_nxos
+  answer: OK
+  config: |-
+    feature dhcp
+    ip dhcp snooping
+    ip dhcp snooping vlan 10
+    interface Ethernet1/1
+      switchport
+
+- rule: dhcp snooping
+  platform: cisco_ios
+  answer: N/A
+  finding: 'Not a switch configuration.'
+  config: ''
+
+- rule: arp inspection
+  platform: cisco_xe
+  answer: WARN
+  finding: 'ip arp inspection vlan is not set'
+  config: |-
+    interface GigabitEthernet1/0/1
+     switchport mode access
+
+- rule: arp inspection
+  platform: cisco_xe
+  answer: OK
+  config: |-
+    ip arp inspection vlan 10
+    interface GigabitEthernet1/0/1
+     switchport mode access
+
+- rule: arp inspection
+  platform: cisco_ios
+  answer: N/A
+  finding: 'Not a switch configuration.'
+  config: ''
+
+- rule: bpdu guard
+  platform: cisco_xe
+  answer: WARN
+  finding: '1 of 1 access ports without bpduguard: interface GigabitEthernet1/0/1'
+  config: |-
+    interface GigabitEthernet1/0/1
+     switchport mode access
+
+- rule: bpdu guard
+  platform: cisco_xe
+  answer: OK
+  config: |-
+    spanning-tree portfast bpduguard default
+    interface GigabitEthernet1/0/1
+     switchport mode access
+
+- rule: bpdu guard
+  platform: cisco_ios
+  answer: N/A
+  finding: 'Not a switch configuration.'
+  config: ''
+
+- rule: port security
+  platform: cisco_xe
+  answer: WARN
+  finding: '1 of 1 access ports without port security: interface GigabitEthernet1/0/1'
+  config: |-
+    interface GigabitEthernet1/0/1
+     switchport mode access
+
+- rule: port security
+  platform: cisco_xe
+  answer: OK
+  config: |-
+    interface GigabitEthernet1/0/48
+     switchport trunk native vlan 999
+
+- rule: port security
+  platform: cisco_ios
+  answer: N/A
+  finding: 'Not a switch configuration.'
+  config: ''
+
+- rule: vtp
+  platform: cisco_xe
+  answer: WARN
+  finding: 'vtp mode transparent or off is not set (server is the default)'
+  config: |-
+    interface GigabitEthernet1/0/1
+     switchport mode access
+
+- rule: vtp
+  platform: cisco_xe
+  answer: OK
+  config: |-
+    vtp mode transparent
+    interface GigabitEthernet1/0/1
+     switchport mode access
+
+- rule: vtp
+  platform: cisco_nxos
+  answer: OK
+  config: |-
+    interface GigabitEthernet1/0/1
+     switchport mode access
+
+- rule: vtp
+  platform: cisco_ios
+  answer: N/A
+  finding: 'Not a switch configuration.'
+  config: ''
+
+- rule: vlan 1
+  platform: cisco_xe
+  answer: WARN
+  finding: '1 of 2 trunks with native VLAN 1: interface GigabitEthernet1/0/48; interface Vlan1 has an address'
+  config: |-
+    interface Vlan1
+     ip address 10.0.0.2 255.255.255.0
+    interface GigabitEthernet1/0/47
+     switchport mode trunk
+     switchport trunk native vlan 999
+    interface GigabitEthernet1/0/48
+     switchport mode trunk
+
+- rule: vlan 1
+  platform: cisco_ios
+  answer: WARN
+  finding: '1 of 2 trunks with native VLAN 1: interface GigabitEthernet1/0/48; interface Vlan1 has an address'
+  config: |-
+    interface Vlan1
+     ip address 10.0.0.2 255.255.255.0
+    interface Vlan10
+    interface GigabitEthernet1/0/47
+     switchport mode trunk
+     switchport trunk native vlan 999
+    interface GigabitEthernet1/0/48
+     switchport mode trunk
+
+- rule: vlan 1
+  platform: cisco_xe
+  answer: OK
+  config: |-
+    interface GigabitEthernet1/0/1
+     switchport mode access
+
+- rule: vlan 1
+  platform: cisco_ios
+  answer: N/A
+  finding: 'Not a switch configuration.'
+  config: ''

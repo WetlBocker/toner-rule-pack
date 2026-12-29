@@ -1,0 +1,171 @@
+# Arista. See docs/rules.md for what each line means.
+vendor: arista
+name: 'Arista'
+config: 'EOS'
+format: arista
+
+sources:                    # the vendor's own pages, named by the rules below
+  hardening:
+    title: 'Arista EOS Hardening Guide'
+    url: https://ipv6-eos.arista.com/arista-eos-hardening-guide/
+  sessions:
+    title: 'EOS: Session Management Commands'
+    url: https://www.arista.com/en/um-eos/eos-session-management-commands
+  users:
+    title: 'EOS: User Security'
+    url: https://www.arista.com/en/um-eos/eos-user-security
+  snmp:
+    title: 'EOS: SNMP'
+    url: https://www.arista.com/en/um-eos/eos-snmp
+  administration:
+    title: 'EOS: Switch Administration Commands'
+    url: https://www.arista.com/en/um-eos/eos-switch-administration-commands
+  time:
+    title: 'EOS: System Clock and Time Protocols'
+    url: https://www.arista.com/en/um-eos/eos-system-clock-and-time-protocols
+
+rules:
+- id: ar telnet
+  name: 'Telnet on'
+  severity: FAIL
+  why: 'Telnet sends the user name, the password and everything typed in clear text.'
+  fix: 'shutdown under management telnet.'
+  links: [sessions]
+  plain:
+    problem: 'Device sign-ins sent unencrypted'
+    meaning: 'Someone on the network can read the password.'
+  script: telnet
+
+- id: ar http api
+  name: 'eAPI over plain HTTP'
+  severity: FAIL
+  why: 'eAPI over HTTP sends sign-ins and commands in clear text.'
+  fix: 'no protocol http under management api http-commands. HTTPS stays on.'
+  links: [sessions]
+  plain:
+    problem: 'Device web pages without encryption'
+    meaning: 'Someone on the network can read the password.'
+  script: http_api
+
+- id: ar nopassword
+  name: 'User without a password'
+  severity: FAIL
+  why: 'Anyone who can reach the switch can sign in as this user.'
+  fix: 'username NAME secret, or remove the user.'
+  links: [users]
+  plain:
+    problem: 'Accounts without a password'
+    meaning: 'Anyone who can reach the device can sign in.'
+  script: no_password
+
+- id: ar snmp community
+  name: 'SNMP community public, private or read-write'
+  severity: FAIL
+  why: 'public and private are the first communities that are tried, and a read-write one can change the switch.'
+  fix: 'Remove the community. Use SNMPv3, or a read-only community with a name that can''t be guessed and an access list.'
+  links: [snmp]
+  plain:
+    problem: 'Devices that can be read or changed with a well-known password'
+    meaning: 'Anyone on the network can try it.'
+  script: snmp_community
+
+- id: ar snmp v2c
+  name: 'SNMP version 1 or 2c in use'
+  severity: WARN
+  why: 'Versions 1 and 2c send the community and all the answers in clear text.'
+  fix: 'Set up snmp-server user with v3, authentication and privacy, then remove the communities.'
+  links: [snmp]
+  script: snmp_v2c
+
+- id: ar snmp acl
+  name: 'SNMP community without an access list'
+  severity: WARN
+  why: 'Without an access list, every address that knows or guesses the community can read the switch.'
+  fix: 'Put an access list at the end of the snmp-server community line.'
+  links: [snmp]
+  script: snmp_acl
+
+- id: ar ssh acl
+  name: 'SSH without an access list'
+  severity: WARN
+  why: 'Without an access list, every address that reaches the switch can try to sign in.'
+  fix: 'ip access-group LIST in under management ssh.'
+  links: [sessions]
+  script: ssh_acl
+
+- id: ar idle timeout
+  name: 'No idle timeout'
+  severity: WARN
+  why: 'A session left open stays signed in for whoever comes to the keyboard next.'
+  fix: 'idle-timeout 10 under management console and management ssh.'
+  links: [sessions]
+  script: idle_timeout
+
+- id: ar lockout
+  name: 'No lockout after failed logins'
+  severity: WARN
+  why: 'Without a lockout, passwords can be guessed for as long as it takes.'
+  fix: 'aaa authentication policy lockout failure 3 duration 900'
+  links: [users, hardening]
+  check:
+    require: 'aaa authentication policy lockout '
+    finding: 'aaa authentication policy lockout is not set: set aaa authentication policy lockout failure 3 duration 900'
+
+- id: ar password length
+  name: 'Password minimum under 15'
+  severity: WARN
+  why: 'Short passwords are guessed quickly.'
+  fix: 'password minimum length 15 under management security.'
+  links: [users, hardening]
+  script: password_length
+
+- id: ar banner
+  name: 'No login banner'
+  severity: WARN
+  why: 'A notice before sign-in says that only authorised use is allowed, which some countries need before misuse can be acted on.'
+  fix: 'banner login, without details about the switch.'
+  links: [administration]
+  check:
+    require: 'banner (login|motd)\b'
+    finding: 'no banner login or banner motd: set one'
+
+- id: ar logging
+  name: 'No logging host'
+  severity: WARN
+  why: 'Messages kept only on the switch are lost when it restarts, and can be cleared by whoever got in.'
+  fix: 'logging host'
+  links: [hardening]
+  check:
+    require: 'logging (vrf \S+ )?host '
+    finding: 'no logging host: set logging host'
+
+- id: ar ntp
+  name: 'No NTP server'
+  severity: WARN
+  why: 'With a clock that drifts, log times are wrong and certificates can fail.'
+  fix: 'ntp server with at least two servers.'
+  links: [time]
+  check:
+    require: 'ntp server '
+    finding: 'no ntp server: set ntp server'
+
+- id: ar ntp auth
+  name: 'NTP not authenticated'
+  severity: WARN
+  why: 'Without authentication, someone who can answer as the time server can change the switch''s clock.'
+  fix: 'ntp authentication-key, ntp trusted-key and ntp authenticate servers, with the key on each ntp server line.'
+  links: [time]
+  check:
+    when: 'ntp server '
+    require: 'ntp authenticate\b'
+    finding: 'ntp authenticate is not set: set ntp authenticate servers and ntp trusted-key'
+
+- id: ar accounting
+  name: 'No AAA accounting'
+  severity: WARN
+  why: 'Without accounting there is no record on another system of who signed in and what they changed.'
+  fix: 'aaa accounting commands all default start-stop to a TACACS+ server or logging.'
+  links: [users]
+  check:
+    require: 'aaa accounting '
+    finding: 'no aaa accounting: set aaa accounting commands all default start-stop logging'

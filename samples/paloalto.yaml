@@ -1,0 +1,1028 @@
+# Palo Alto: what each rule answers for a configuration. Every rule has one that breaks it and one that keeps it; see docs/rules.md.
+
+- rule: pa telnet http
+  answer: FAIL
+  finding: 'disable-telnet no; interface management profile allow-mgmt: http yes'
+  config: |-
+    <config version="10.1.0">
+     <mgt-config><users><entry name="admin"><phash><masked></phash></entry></users>
+      <password-complexity><enabled>yes</enabled><minimum-length>8</minimum-length><minimum-uppercase-letters>1</minimum-uppercase-letters></password-complexity></mgt-config>
+     <shared><ssl-tls-service-profile><entry name="mgmt"><protocol-settings><min-version>tls1-1</min-version></protocol-settings></entry></ssl-tls-service-profile>
+      <log-settings><system/><config/>
+       <snmptrap><entry name="t1"><version><v2c><server><entry name="s"><manager>10.0.0.8</manager></entry></server></v2c></version></entry></snmptrap></log-settings>
+      <server-profile><ldap><entry name="dir"><ssl>no</ssl></entry></ldap>
+       <syslog><entry name="siem"><server><entry name="s1"><server>10.0.0.9</server><transport>UDP</transport></entry></server></entry></syslog></server-profile></shared>
+     <devices><entry name="localhost.localdomain">
+      <deviceconfig>
+       <system><ntp-servers><primary-ntp-server><ntp-server-address>10.0.0.6</ntp-server-address><authentication-type><none/></authentication-type></primary-ntp-server></ntp-servers>
+        <service><disable-telnet>no</disable-telnet><disable-http>yes</disable-http></service>
+       </system>
+      </deviceconfig>
+      <network><profiles><interface-management-profile><entry name="allow-mgmt"><https>yes</https><http>yes</http></entry></interface-management-profile></profiles></network>
+      <vsys><entry name="vsys1"><rulebase><security><rules>
+      </rules></security></rulebase></entry></vsys>
+     </entry></devices>
+    </config>
+
+- rule: pa telnet http
+  answer: OK
+  config: |-
+    <config version="10.1.0">
+     <shared><ssl-tls-service-profile><entry name="mgmt"><protocol-settings><min-version>tls1-2</min-version></protocol-settings></entry></ssl-tls-service-profile>
+      <log-settings><system><match-list><entry name="all"><send-syslog><member>siem</member></send-syslog></entry></match-list></system>
+       <snmptrap><entry name="t1"><version><v3><server><entry name="s"><manager>10.0.0.8</manager></entry></server></v3></version></entry></snmptrap></log-settings>
+      <server-profile><ldap><entry name="dir"><ssl>yes</ssl></entry></ldap>
+       <syslog><entry name="siem"><server><entry name="s1"><server>10.0.0.9</server><transport>SSL</transport></entry></server></entry></syslog></server-profile></shared>
+     <devices><entry name="localhost.localdomain"><deviceconfig>
+      <system><service><disable-telnet>yes</disable-telnet><disable-http>yes</disable-http></service>
+       <ntp-servers><primary-ntp-server><ntp-server-address>10.0.0.6</ntp-server-address><authentication-type><symmetric-key><key-id>1</key-id></symmetric-key></authentication-type></primary-ntp-server>
+        <secondary-ntp-server><ntp-server-address>10.0.0.7</ntp-server-address><authentication-type><autokey/></authentication-type></secondary-ntp-server></ntp-servers>
+       <snmp-setting><access-setting><version><v3/></version></access-setting></snmp-setting></system>
+     </deviceconfig></entry></devices>
+    </config>
+
+- rule: pa telnet http
+  answer: OK
+  config: |-
+    <config version="10.1.0">
+     <devices><entry name="localhost.localdomain"><deviceconfig><system>
+      <service><disable-telnet>yes</disable-telnet><disable-http>yes</disable-http></service>
+      <permitted-ip><entry name="10.0.0.0/24"/></permitted-ip>
+     </system></deviceconfig>
+     <network><profiles><interface-management-profile><entry name="ping-only"><ping>yes</ping></entry></interface-management-profile></profiles></network>
+     </entry></devices>
+    </config>
+
+- rule: pa rule any
+  answer: FAIL
+  finding: 'rule r: any to any, allow'
+  config: |-
+    <config>
+      <devices>
+        <entry>
+          <vsys>
+            <entry>
+              <rulebase>
+                <security>
+                  <rules>
+                    <entry name="r">
+                      <from>
+                        <member>any</member>
+                      </from>
+                      <to>
+                        <member>any</member>
+                      </to>
+                      <source>
+                        <member>any</member>
+                      </source>
+                      <destination>
+                        <member>any</member>
+                      </destination>
+                      <application>
+                        <member>any</member>
+                      </application>
+                      <service>
+                        <member>application-default</member>
+                      </service>
+                      <action>allow</action>
+                    </entry>
+                  </rules>
+                </security>
+              </rulebase>
+            </entry>
+          </vsys>
+        </entry>
+      </devices>
+    </config>
+
+- rule: pa rule any
+  answer: FAIL
+  finding: 'rule r: everything from zone Internet, allow'
+  config: |-
+    <config>
+      <devices>
+        <entry>
+          <vsys>
+            <entry>
+              <rulebase>
+                <security>
+                  <rules>
+                    <entry name="r">
+                      <from>
+                        <member>Internet</member>
+                      </from>
+                      <to>
+                        <member>any</member>
+                      </to>
+                      <source>
+                        <member>any</member>
+                      </source>
+                      <destination>
+                        <member>any</member>
+                      </destination>
+                      <application>
+                        <member>any</member>
+                      </application>
+                      <service>
+                        <member>any</member>
+                      </service>
+                      <action>allow</action>
+                    </entry>
+                  </rules>
+                </security>
+              </rulebase>
+            </entry>
+          </vsys>
+        </entry>
+      </devices>
+    </config>
+
+- rule: pa rule any
+  answer: FAIL
+  finding: 'rule r: everything from zone L3-Outside, allow'
+  config: |-
+    <config>
+      <devices>
+        <entry>
+          <vsys>
+            <entry>
+              <rulebase>
+                <security>
+                  <rules>
+                    <entry name="r">
+                      <from>
+                        <member>L3-Outside</member>
+                      </from>
+                      <to>
+                        <member>any</member>
+                      </to>
+                      <source>
+                        <member>any</member>
+                      </source>
+                      <destination>
+                        <member>any</member>
+                      </destination>
+                      <application>
+                        <member>any</member>
+                      </application>
+                      <service>
+                        <member>any</member>
+                      </service>
+                      <action>allow</action>
+                    </entry>
+                  </rules>
+                </security>
+              </rulebase>
+            </entry>
+          </vsys>
+        </entry>
+      </devices>
+    </config>
+
+- rule: pa rule any
+  answer: FAIL
+  finding: 'rule r: everything from zone untrust, allow'
+  config: |-
+    <config>
+      <devices>
+        <entry>
+          <vsys>
+            <entry>
+              <rulebase>
+                <security>
+                  <rules>
+                    <entry name="r">
+                      <from>
+                        <member>untrust</member>
+                      </from>
+                      <to>
+                        <member>any</member>
+                      </to>
+                      <source>
+                        <member>any</member>
+                      </source>
+                      <destination>
+                        <member>any</member>
+                      </destination>
+                      <application>
+                        <member>any</member>
+                      </application>
+                      <service>
+                        <member>any</member>
+                      </service>
+                      <action>allow</action>
+                    </entry>
+                  </rules>
+                </security>
+              </rulebase>
+            </entry>
+          </vsys>
+        </entry>
+      </devices>
+    </config>
+
+- rule: pa rule any
+  answer: OK
+  config: |-
+    <config>
+      <devices>
+        <entry>
+          <vsys>
+            <entry>
+              <rulebase>
+                <security>
+                  <rules>
+                    <entry name="r">
+                      <from>
+                        <member>trust</member>
+                      </from>
+                      <to>
+                        <member>any</member>
+                      </to>
+                      <source>
+                        <member>any</member>
+                      </source>
+                      <destination>
+                        <member>any</member>
+                      </destination>
+                      <application>
+                        <member>any</member>
+                      </application>
+                      <service>
+                        <member>any</member>
+                      </service>
+                      <action>allow</action>
+                    </entry>
+                  </rules>
+                </security>
+              </rulebase>
+            </entry>
+          </vsys>
+        </entry>
+      </devices>
+    </config>
+
+- rule: pa rule any
+  answer: OK
+  config: |-
+    <config>
+      <devices>
+        <entry>
+          <vsys>
+            <entry>
+              <rulebase>
+                <security>
+                  <rules>
+                    <entry name="r">
+                      <from>
+                        <member>untrust</member>
+                      </from>
+                      <to>
+                        <member>any</member>
+                      </to>
+                      <source>
+                        <member>any</member>
+                      </source>
+                      <destination>
+                        <member>any</member>
+                      </destination>
+                      <application>
+                        <member>any</member>
+                      </application>
+                      <service>
+                        <member>any</member>
+                      </service>
+                    </entry>
+                  </rules>
+                </security>
+              </rulebase>
+            </entry>
+          </vsys>
+        </entry>
+      </devices>
+    </config>
+
+- rule: pa permitted ip
+  answer: WARN
+  finding: 'no permitted-ip on the management interface'
+  config: |-
+    <config>
+    </config>
+
+- rule: pa permitted ip
+  answer: WARN
+  finding: 'no permitted-ip on the management interface; interface management profile allow-mgmt allows https or ssh from anywhere'
+  config: |-
+    <config version="10.1.0">
+     <mgt-config><users><entry name="admin"><phash><masked></phash></entry></users>
+      <password-complexity><enabled>yes</enabled><minimum-length>8</minimum-length><minimum-uppercase-letters>1</minimum-uppercase-letters></password-complexity></mgt-config>
+     <shared><ssl-tls-service-profile><entry name="mgmt"><protocol-settings><min-version>tls1-1</min-version></protocol-settings></entry></ssl-tls-service-profile>
+      <log-settings><system/><config/>
+       <snmptrap><entry name="t1"><version><v2c><server><entry name="s"><manager>10.0.0.8</manager></entry></server></v2c></version></entry></snmptrap></log-settings>
+      <server-profile><ldap><entry name="dir"><ssl>no</ssl></entry></ldap>
+       <syslog><entry name="siem"><server><entry name="s1"><server>10.0.0.9</server><transport>UDP</transport></entry></server></entry></syslog></server-profile></shared>
+     <devices><entry name="localhost.localdomain">
+      <deviceconfig>
+       <system><ntp-servers><primary-ntp-server><ntp-server-address>10.0.0.6</ntp-server-address><authentication-type><none/></authentication-type></primary-ntp-server></ntp-servers>
+       </system>
+      </deviceconfig>
+      <network><profiles><interface-management-profile><entry name="allow-mgmt"><https>yes</https><http>yes</http></entry></interface-management-profile></profiles></network>
+      <vsys><entry name="vsys1"><rulebase><security><rules>
+      </rules></security></rulebase></entry></vsys>
+     </entry></devices>
+    </config>
+
+- rule: pa permitted ip
+  answer: OK
+  config: |-
+    <config version="10.1.0">
+     <shared><ssl-tls-service-profile><entry name="mgmt"><protocol-settings><min-version>tls1-2</min-version></protocol-settings></entry></ssl-tls-service-profile>
+      <log-settings><system><match-list><entry name="all"><send-syslog><member>siem</member></send-syslog></entry></match-list></system>
+       <snmptrap><entry name="t1"><version><v3><server><entry name="s"><manager>10.0.0.8</manager></entry></server></v3></version></entry></snmptrap></log-settings>
+      <server-profile><ldap><entry name="dir"><ssl>yes</ssl></entry></ldap>
+       <syslog><entry name="siem"><server><entry name="s1"><server>10.0.0.9</server><transport>SSL</transport></entry></server></entry></syslog></server-profile></shared>
+     <devices><entry name="localhost.localdomain"><deviceconfig>
+      <system><service><disable-telnet>yes</disable-telnet><disable-http>yes</disable-http></service>
+       <permitted-ip><entry name="10.0.0.0/24"/></permitted-ip>
+       <ntp-servers><primary-ntp-server><ntp-server-address>10.0.0.6</ntp-server-address><authentication-type><symmetric-key><key-id>1</key-id></symmetric-key></authentication-type></primary-ntp-server>
+        <secondary-ntp-server><ntp-server-address>10.0.0.7</ntp-server-address><authentication-type><autokey/></authentication-type></secondary-ntp-server></ntp-servers>
+       <snmp-setting><access-setting><version><v3/></version></access-setting></snmp-setting></system>
+     </deviceconfig></entry></devices>
+    </config>
+
+- rule: pa permitted ip
+  answer: OK
+  config: |-
+    <config version="10.1.0">
+     <devices><entry name="localhost.localdomain"><deviceconfig><system>
+      <service><disable-telnet>yes</disable-telnet><disable-http>yes</disable-http></service>
+      <permitted-ip><entry name="10.0.0.0/24"/></permitted-ip>
+     </system></deviceconfig>
+     <network><profiles><interface-management-profile><entry name="ping-only"><ping>yes</ping></entry></interface-management-profile></profiles></network>
+     </entry></devices>
+    </config>
+
+- rule: pa default admin
+  answer: WARN
+  finding: 'account "admin" exists'
+  config: |-
+    <config version="10.1.0">
+     <mgt-config><users><entry name="admin"><phash><masked></phash></entry></users>
+      <password-complexity><enabled>yes</enabled><minimum-length>8</minimum-length><minimum-uppercase-letters>1</minimum-uppercase-letters></password-complexity></mgt-config>
+     <shared><ssl-tls-service-profile><entry name="mgmt"><protocol-settings><min-version>tls1-1</min-version></protocol-settings></entry></ssl-tls-service-profile>
+      <log-settings><system/><config/>
+       <snmptrap><entry name="t1"><version><v2c><server><entry name="s"><manager>10.0.0.8</manager></entry></server></v2c></version></entry></snmptrap></log-settings>
+      <server-profile><ldap><entry name="dir"><ssl>no</ssl></entry></ldap>
+       <syslog><entry name="siem"><server><entry name="s1"><server>10.0.0.9</server><transport>UDP</transport></entry></server></entry></syslog></server-profile></shared>
+     <devices><entry name="localhost.localdomain">
+      <deviceconfig>
+       <system><ntp-servers><primary-ntp-server><ntp-server-address>10.0.0.6</ntp-server-address><authentication-type><none/></authentication-type></primary-ntp-server></ntp-servers>
+       </system>
+      </deviceconfig>
+      <vsys><entry name="vsys1"><rulebase><security><rules>
+      </rules></security></rulebase></entry></vsys>
+     </entry></devices>
+    </config>
+
+- rule: pa default admin
+  answer: OK
+  config: |-
+    <config>
+    </config>
+
+- rule: pa lockout
+  answer: WARN
+  finding: 'admin-lockout failed-attempts is 0 or not set'
+  config: |-
+    <config>
+    </config>
+
+- rule: pa lockout
+  answer: WARN
+  finding: 'admin-lockout lockout-time is 0'
+  config: |-
+    <config version="10.1.0">
+     <shared><ssl-tls-service-profile><entry name="mgmt"><protocol-settings><min-version>tls1-2</min-version></protocol-settings></entry></ssl-tls-service-profile>
+      <log-settings><system><match-list><entry name="all"><send-syslog><member>siem</member></send-syslog></entry></match-list></system>
+       <snmptrap><entry name="t1"><version><v3><server><entry name="s"><manager>10.0.0.8</manager></entry></server></v3></version></entry></snmptrap></log-settings>
+      <server-profile><ldap><entry name="dir"><ssl>yes</ssl></entry></ldap>
+       <syslog><entry name="siem"><server><entry name="s1"><server>10.0.0.9</server><transport>SSL</transport></entry></server></entry></syslog></server-profile></shared>
+     <devices><entry name="localhost.localdomain"><deviceconfig>
+      <system><service><disable-telnet>yes</disable-telnet><disable-http>yes</disable-http></service>
+       <ntp-servers><primary-ntp-server><ntp-server-address>10.0.0.6</ntp-server-address><authentication-type><symmetric-key><key-id>1</key-id></symmetric-key></authentication-type></primary-ntp-server>
+        <secondary-ntp-server><ntp-server-address>10.0.0.7</ntp-server-address><authentication-type><autokey/></authentication-type></secondary-ntp-server></ntp-servers>
+       <snmp-setting><access-setting><version><v3/></version></access-setting></snmp-setting></system>
+      <setting><management><idle-timeout>10</idle-timeout><admin-lockout><failed-attempts>5</failed-attempts><lockout-time>0</lockout-time></admin-lockout></management></setting>
+     </deviceconfig></entry></devices>
+    </config>
+
+- rule: pa lockout
+  answer: OK
+  config: |-
+    <config version="10.1.0">
+     <shared><ssl-tls-service-profile><entry name="mgmt"><protocol-settings><min-version>tls1-2</min-version></protocol-settings></entry></ssl-tls-service-profile>
+      <log-settings><system><match-list><entry name="all"><send-syslog><member>siem</member></send-syslog></entry></match-list></system>
+       <snmptrap><entry name="t1"><version><v3><server><entry name="s"><manager>10.0.0.8</manager></entry></server></v3></version></entry></snmptrap></log-settings>
+      <server-profile><ldap><entry name="dir"><ssl>yes</ssl></entry></ldap>
+       <syslog><entry name="siem"><server><entry name="s1"><server>10.0.0.9</server><transport>SSL</transport></entry></server></entry></syslog></server-profile></shared>
+     <devices><entry name="localhost.localdomain"><deviceconfig>
+      <system><service><disable-telnet>yes</disable-telnet><disable-http>yes</disable-http></service>
+       <ntp-servers><primary-ntp-server><ntp-server-address>10.0.0.6</ntp-server-address><authentication-type><symmetric-key><key-id>1</key-id></symmetric-key></authentication-type></primary-ntp-server>
+        <secondary-ntp-server><ntp-server-address>10.0.0.7</ntp-server-address><authentication-type><autokey/></authentication-type></secondary-ntp-server></ntp-servers>
+       <snmp-setting><access-setting><version><v3/></version></access-setting></snmp-setting></system>
+      <setting><management><idle-timeout>10</idle-timeout><admin-lockout><failed-attempts>5</failed-attempts><lockout-time>30</lockout-time></admin-lockout></management></setting>
+     </deviceconfig></entry></devices>
+    </config>
+
+- rule: pa idle timeout
+  answer: WARN
+  finding: 'idle-timeout 0 (never)'
+  config: |-
+    <config version="10.1.0">
+     <mgt-config><users><entry name="admin"><phash><masked></phash></entry></users>
+      <password-complexity><enabled>yes</enabled><minimum-length>8</minimum-length><minimum-uppercase-letters>1</minimum-uppercase-letters></password-complexity></mgt-config>
+     <shared><ssl-tls-service-profile><entry name="mgmt"><protocol-settings><min-version>tls1-1</min-version></protocol-settings></entry></ssl-tls-service-profile>
+      <log-settings><system/><config/>
+       <snmptrap><entry name="t1"><version><v2c><server><entry name="s"><manager>10.0.0.8</manager></entry></server></v2c></version></entry></snmptrap></log-settings>
+      <server-profile><ldap><entry name="dir"><ssl>no</ssl></entry></ldap>
+       <syslog><entry name="siem"><server><entry name="s1"><server>10.0.0.9</server><transport>UDP</transport></entry></server></entry></syslog></server-profile></shared>
+     <devices><entry name="localhost.localdomain">
+      <deviceconfig>
+       <system><ntp-servers><primary-ntp-server><ntp-server-address>10.0.0.6</ntp-server-address><authentication-type><none/></authentication-type></primary-ntp-server></ntp-servers>
+       </system>
+       <setting><management><idle-timeout>0</idle-timeout><admin-lockout><failed-attempts>0</failed-attempts></admin-lockout></management></setting>
+      </deviceconfig>
+      <vsys><entry name="vsys1"><rulebase><security><rules>
+      </rules></security></rulebase></entry></vsys>
+     </entry></devices>
+    </config>
+
+- rule: pa idle timeout
+  answer: OK
+  config: |-
+    <config version="10.1.0">
+     <shared><ssl-tls-service-profile><entry name="mgmt"><protocol-settings><min-version>tls1-2</min-version></protocol-settings></entry></ssl-tls-service-profile>
+      <log-settings><system><match-list><entry name="all"><send-syslog><member>siem</member></send-syslog></entry></match-list></system>
+       <snmptrap><entry name="t1"><version><v3><server><entry name="s"><manager>10.0.0.8</manager></entry></server></v3></version></entry></snmptrap></log-settings>
+      <server-profile><ldap><entry name="dir"><ssl>yes</ssl></entry></ldap>
+       <syslog><entry name="siem"><server><entry name="s1"><server>10.0.0.9</server><transport>SSL</transport></entry></server></entry></syslog></server-profile></shared>
+     <devices><entry name="localhost.localdomain"><deviceconfig>
+      <system><service><disable-telnet>yes</disable-telnet><disable-http>yes</disable-http></service>
+       <ntp-servers><primary-ntp-server><ntp-server-address>10.0.0.6</ntp-server-address><authentication-type><symmetric-key><key-id>1</key-id></symmetric-key></authentication-type></primary-ntp-server>
+        <secondary-ntp-server><ntp-server-address>10.0.0.7</ntp-server-address><authentication-type><autokey/></authentication-type></secondary-ntp-server></ntp-servers>
+       <snmp-setting><access-setting><version><v3/></version></access-setting></snmp-setting></system>
+      <setting><management><idle-timeout>10</idle-timeout><admin-lockout><failed-attempts>5</failed-attempts><lockout-time>30</lockout-time></admin-lockout></management></setting>
+     </deviceconfig></entry></devices>
+    </config>
+
+- rule: pa password complexity
+  answer: WARN
+  finding: 'password-complexity is not enabled'
+  config: |-
+    <config>
+    </config>
+
+- rule: pa password complexity
+  answer: OK
+  config: |-
+    <config version="10.1.0">
+     <mgt-config><users><entry name="netops"><phash><masked></phash></entry></users><password-complexity><enabled>yes</enabled><minimum-length>15</minimum-length><minimum-uppercase-letters>1</minimum-uppercase-letters><minimum-lowercase-letters>1</minimum-lowercase-letters><minimum-numeric-letters>1</minimum-numeric-letters><minimum-special-characters>1</minimum-special-characters></password-complexity></mgt-config>
+     <shared><ssl-tls-service-profile><entry name="mgmt"><protocol-settings><min-version>tls1-2</min-version></protocol-settings></entry></ssl-tls-service-profile>
+      <log-settings><system><match-list><entry name="all"><send-syslog><member>siem</member></send-syslog></entry></match-list></system>
+       <snmptrap><entry name="t1"><version><v3><server><entry name="s"><manager>10.0.0.8</manager></entry></server></v3></version></entry></snmptrap></log-settings>
+      <server-profile><ldap><entry name="dir"><ssl>yes</ssl></entry></ldap>
+       <syslog><entry name="siem"><server><entry name="s1"><server>10.0.0.9</server><transport>SSL</transport></entry></server></entry></syslog></server-profile></shared>
+     <devices><entry name="localhost.localdomain"><deviceconfig>
+      <system><service><disable-telnet>yes</disable-telnet><disable-http>yes</disable-http></service>
+       <ntp-servers><primary-ntp-server><ntp-server-address>10.0.0.6</ntp-server-address><authentication-type><symmetric-key><key-id>1</key-id></symmetric-key></authentication-type></primary-ntp-server>
+        <secondary-ntp-server><ntp-server-address>10.0.0.7</ntp-server-address><authentication-type><autokey/></authentication-type></secondary-ntp-server></ntp-servers>
+       <snmp-setting><access-setting><version><v3/></version></access-setting></snmp-setting></system>
+     </deviceconfig></entry></devices>
+    </config>
+
+- rule: pa tls
+  answer: WARN
+  finding: 'no SSL/TLS service profile on the management interface (TLS 1.0 allowed)'
+  config: |-
+    <config>
+    </config>
+
+- rule: pa tls
+  answer: WARN
+  finding: 'profile mgmt: min-version tls1-1'
+  config: |-
+    <config version="10.1.0">
+     <mgt-config><users><entry name="admin"><phash><masked></phash></entry></users>
+      <password-complexity><enabled>yes</enabled><minimum-length>8</minimum-length><minimum-uppercase-letters>1</minimum-uppercase-letters></password-complexity></mgt-config>
+     <shared><ssl-tls-service-profile><entry name="mgmt"><protocol-settings><min-version>tls1-1</min-version></protocol-settings></entry></ssl-tls-service-profile>
+      <log-settings><system/><config/>
+       <snmptrap><entry name="t1"><version><v2c><server><entry name="s"><manager>10.0.0.8</manager></entry></server></v2c></version></entry></snmptrap></log-settings>
+      <server-profile><ldap><entry name="dir"><ssl>no</ssl></entry></ldap>
+       <syslog><entry name="siem"><server><entry name="s1"><server>10.0.0.9</server><transport>UDP</transport></entry></server></entry></syslog></server-profile></shared>
+     <devices><entry name="localhost.localdomain">
+      <deviceconfig>
+       <system><ntp-servers><primary-ntp-server><ntp-server-address>10.0.0.6</ntp-server-address><authentication-type><none/></authentication-type></primary-ntp-server></ntp-servers>
+        <ssl-tls-service-profile>mgmt</ssl-tls-service-profile>
+       </system>
+      </deviceconfig>
+      <vsys><entry name="vsys1"><rulebase><security><rules>
+      </rules></security></rulebase></entry></vsys>
+     </entry></devices>
+    </config>
+
+- rule: pa tls
+  answer: OK
+  config: |-
+    <config version="10.1.0">
+     <shared><ssl-tls-service-profile><entry name="mgmt"><protocol-settings><min-version>tls1-2</min-version></protocol-settings></entry></ssl-tls-service-profile>
+      <log-settings><system><match-list><entry name="all"><send-syslog><member>siem</member></send-syslog></entry></match-list></system>
+       <snmptrap><entry name="t1"><version><v3><server><entry name="s"><manager>10.0.0.8</manager></entry></server></v3></version></entry></snmptrap></log-settings>
+      <server-profile><ldap><entry name="dir"><ssl>yes</ssl></entry></ldap>
+       <syslog><entry name="siem"><server><entry name="s1"><server>10.0.0.9</server><transport>SSL</transport></entry></server></entry></syslog></server-profile></shared>
+     <devices><entry name="localhost.localdomain"><deviceconfig>
+      <system><service><disable-telnet>yes</disable-telnet><disable-http>yes</disable-http></service>
+       <ssl-tls-service-profile>mgmt</ssl-tls-service-profile>
+       <ntp-servers><primary-ntp-server><ntp-server-address>10.0.0.6</ntp-server-address><authentication-type><symmetric-key><key-id>1</key-id></symmetric-key></authentication-type></primary-ntp-server>
+        <secondary-ntp-server><ntp-server-address>10.0.0.7</ntp-server-address><authentication-type><autokey/></authentication-type></secondary-ntp-server></ntp-servers>
+       <snmp-setting><access-setting><version><v3/></version></access-setting></snmp-setting></system>
+     </deviceconfig></entry></devices>
+    </config>
+
+- rule: pa log forwarding
+  answer: WARN
+  finding: 'system logs: no syslog server profile and no Panorama server'
+  config: |-
+    <config>
+    </config>
+
+- rule: pa log forwarding
+  answer: OK
+  config: |-
+    <config version="10.1.0">
+     <mgt-config><users><entry name="admin"><phash><masked></phash></entry></users>
+      <password-complexity><enabled>yes</enabled><minimum-length>8</minimum-length><minimum-uppercase-letters>1</minimum-uppercase-letters></password-complexity></mgt-config>
+     <shared><ssl-tls-service-profile><entry name="mgmt"><protocol-settings><min-version>tls1-1</min-version></protocol-settings></entry></ssl-tls-service-profile>
+      <log-settings><system/><config/>
+       <snmptrap><entry name="t1"><version><v2c><server><entry name="s"><manager>10.0.0.8</manager></entry></server></v2c></version></entry></snmptrap></log-settings>
+      <server-profile><ldap><entry name="dir"><ssl>no</ssl></entry></ldap>
+       <syslog><entry name="siem"><server><entry name="s1"><server>10.0.0.9</server><transport>UDP</transport></entry></server></entry></syslog></server-profile></shared>
+     <devices><entry name="localhost.localdomain">
+      <deviceconfig>
+       <system><panorama-server>10.0.0.2</panorama-server><ntp-servers><primary-ntp-server><ntp-server-address>10.0.0.6</ntp-server-address><authentication-type><none/></authentication-type></primary-ntp-server></ntp-servers>
+       </system>
+      </deviceconfig>
+      <vsys><entry name="vsys1"><rulebase><security><rules>
+      </rules></security></rulebase></entry></vsys>
+     </entry></devices>
+    </config>
+
+- rule: pa ntp
+  answer: WARN
+  finding: 'no ntp-servers'
+  config: |-
+    <config>
+    </config>
+
+- rule: pa ntp
+  answer: OK
+  config: |-
+    <config version="10.1.0">
+     <shared><ssl-tls-service-profile><entry name="mgmt"><protocol-settings><min-version>tls1-2</min-version></protocol-settings></entry></ssl-tls-service-profile>
+      <log-settings><system><match-list><entry name="all"><send-syslog><member>siem</member></send-syslog></entry></match-list></system>
+       <snmptrap><entry name="t1"><version><v3><server><entry name="s"><manager>10.0.0.8</manager></entry></server></v3></version></entry></snmptrap></log-settings>
+      <server-profile><ldap><entry name="dir"><ssl>yes</ssl></entry></ldap>
+       <syslog><entry name="siem"><server><entry name="s1"><server>10.0.0.9</server><transport>SSL</transport></entry></server></entry></syslog></server-profile></shared>
+     <devices><entry name="localhost.localdomain"><deviceconfig>
+      <system><service><disable-telnet>yes</disable-telnet><disable-http>yes</disable-http></service>
+       <ntp-servers><primary-ntp-server><ntp-server-address>10.0.0.6</ntp-server-address><authentication-type><symmetric-key><key-id>1</key-id></symmetric-key></authentication-type></primary-ntp-server>
+        <secondary-ntp-server><ntp-server-address>10.0.0.7</ntp-server-address><authentication-type><autokey/></authentication-type></secondary-ntp-server></ntp-servers>
+       <snmp-setting><access-setting><version><v3/></version></access-setting></snmp-setting></system>
+     </deviceconfig></entry></devices>
+    </config>
+
+- rule: pa snmp v2c
+  answer: WARN
+  finding: 'snmp-setting version v2c'
+  config: |-
+    <config>
+      <devices>
+        <entry>
+          <deviceconfig>
+            <system>
+              <snmp-setting>
+                <access-setting>
+                  <version>
+                    <v2c>
+                    </v2c>
+                  </version>
+                </access-setting>
+              </snmp-setting>
+            </system>
+          </deviceconfig>
+        </entry>
+      </devices>
+    </config>
+
+- rule: pa snmp v2c
+  answer: OK
+  config: |-
+    <config>
+    </config>
+
+- rule: pa snmp public
+  answer: FAIL
+  finding: 'community public: change it (Device > Setup > Operations > SNMP Setup)'
+  config: |-
+    <config>
+      <devices>
+        <entry>
+          <deviceconfig>
+            <system>
+              <snmp-setting>
+                <access-setting>
+                  <version>
+                    <v2c>
+                      <snmp-community-string>public</snmp-community-string>
+                    </v2c>
+                  </version>
+                </access-setting>
+              </snmp-setting>
+            </system>
+          </deviceconfig>
+        </entry>
+      </devices>
+    </config>
+
+- rule: pa snmp public
+  answer: OK
+  config: |-
+    <config>
+      <devices>
+        <entry>
+          <deviceconfig>
+            <system>
+              <snmp-setting>
+                <access-setting>
+                  <version>
+                    <v2c>
+                      <snmp-community-string>x7f</snmp-community-string>
+                    </v2c>
+                  </version>
+                </access-setting>
+              </snmp-setting>
+            </system>
+          </deviceconfig>
+        </entry>
+      </devices>
+    </config>
+
+- rule: pa snmp public
+  answer: N/A
+  finding: 'whether it is public or private cannot be told, the stored backup masks it (Settings > Config backups)'
+  config: |-
+    <config><devices><entry><deviceconfig><system><snmp-setting><access-setting><version><v2c><snmp-community-string><masked></snmp-community-string></v2c></version></access-setting></snmp-setting></system></deviceconfig></entry></devices></config>
+
+- rule: pa idle long
+  answer: WARN
+  finding: 'idle-timeout 60: set Idle Timeout to 10 or fewer (Device > Setup > Management > Authentication Settings)'
+  config: |-
+    <config>
+    </config>
+
+- rule: pa idle long
+  answer: OK
+  config: |-
+    <config version="10.1.0">
+     <shared><ssl-tls-service-profile><entry name="mgmt"><protocol-settings><min-version>tls1-2</min-version></protocol-settings></entry></ssl-tls-service-profile>
+      <log-settings><system><match-list><entry name="all"><send-syslog><member>siem</member></send-syslog></entry></match-list></system>
+       <snmptrap><entry name="t1"><version><v3><server><entry name="s"><manager>10.0.0.8</manager></entry></server></v3></version></entry></snmptrap></log-settings>
+      <server-profile><ldap><entry name="dir"><ssl>yes</ssl></entry></ldap>
+       <syslog><entry name="siem"><server><entry name="s1"><server>10.0.0.9</server><transport>SSL</transport></entry></server></entry></syslog></server-profile></shared>
+     <devices><entry name="localhost.localdomain"><deviceconfig>
+      <system><service><disable-telnet>yes</disable-telnet><disable-http>yes</disable-http></service>
+       <ntp-servers><primary-ntp-server><ntp-server-address>10.0.0.6</ntp-server-address><authentication-type><symmetric-key><key-id>1</key-id></symmetric-key></authentication-type></primary-ntp-server>
+        <secondary-ntp-server><ntp-server-address>10.0.0.7</ntp-server-address><authentication-type><autokey/></authentication-type></secondary-ntp-server></ntp-servers>
+       <snmp-setting><access-setting><version><v3/></version></access-setting></snmp-setting></system>
+      <setting><management><idle-timeout>10</idle-timeout><admin-lockout><failed-attempts>5</failed-attempts><lockout-time>30</lockout-time></admin-lockout></management></setting>
+     </deviceconfig></entry></devices>
+    </config>
+
+- rule: pa password length
+  answer: WARN
+  finding: 'minimum-length 8: set Minimum Length to 15 (Device > Setup > Management > Minimum Password Complexity)'
+  config: |-
+    <config version="10.1.0">
+     <mgt-config><users><entry name="admin"><phash><masked></phash></entry></users>
+      <password-complexity><enabled>yes</enabled><minimum-length>8</minimum-length><minimum-uppercase-letters>1</minimum-uppercase-letters></password-complexity></mgt-config>
+     <shared><ssl-tls-service-profile><entry name="mgmt"><protocol-settings><min-version>tls1-1</min-version></protocol-settings></entry></ssl-tls-service-profile>
+      <log-settings><system/><config/>
+       <snmptrap><entry name="t1"><version><v2c><server><entry name="s"><manager>10.0.0.8</manager></entry></server></v2c></version></entry></snmptrap></log-settings>
+      <server-profile><ldap><entry name="dir"><ssl>no</ssl></entry></ldap>
+       <syslog><entry name="siem"><server><entry name="s1"><server>10.0.0.9</server><transport>UDP</transport></entry></server></entry></syslog></server-profile></shared>
+     <devices><entry name="localhost.localdomain">
+      <deviceconfig>
+       <system><ntp-servers><primary-ntp-server><ntp-server-address>10.0.0.6</ntp-server-address><authentication-type><none/></authentication-type></primary-ntp-server></ntp-servers>
+       </system>
+      </deviceconfig>
+      <vsys><entry name="vsys1"><rulebase><security><rules>
+      </rules></security></rulebase></entry></vsys>
+     </entry></devices>
+    </config>
+
+- rule: pa password length
+  answer: OK
+  config: |-
+    <config version="10.1.0">
+     <mgt-config><users><entry name="netops"><phash><masked></phash></entry></users><password-complexity><enabled>yes</enabled><minimum-length>15</minimum-length><minimum-uppercase-letters>1</minimum-uppercase-letters><minimum-lowercase-letters>1</minimum-lowercase-letters><minimum-numeric-letters>1</minimum-numeric-letters><minimum-special-characters>1</minimum-special-characters></password-complexity></mgt-config>
+     <shared><ssl-tls-service-profile><entry name="mgmt"><protocol-settings><min-version>tls1-2</min-version></protocol-settings></entry></ssl-tls-service-profile>
+      <log-settings><system><match-list><entry name="all"><send-syslog><member>siem</member></send-syslog></entry></match-list></system>
+       <snmptrap><entry name="t1"><version><v3><server><entry name="s"><manager>10.0.0.8</manager></entry></server></v3></version></entry></snmptrap></log-settings>
+      <server-profile><ldap><entry name="dir"><ssl>yes</ssl></entry></ldap>
+       <syslog><entry name="siem"><server><entry name="s1"><server>10.0.0.9</server><transport>SSL</transport></entry></server></entry></syslog></server-profile></shared>
+     <devices><entry name="localhost.localdomain"><deviceconfig>
+      <system><service><disable-telnet>yes</disable-telnet><disable-http>yes</disable-http></service>
+       <ntp-servers><primary-ntp-server><ntp-server-address>10.0.0.6</ntp-server-address><authentication-type><symmetric-key><key-id>1</key-id></symmetric-key></authentication-type></primary-ntp-server>
+        <secondary-ntp-server><ntp-server-address>10.0.0.7</ntp-server-address><authentication-type><autokey/></authentication-type></secondary-ntp-server></ntp-servers>
+       <snmp-setting><access-setting><version><v3/></version></access-setting></snmp-setting></system>
+     </deviceconfig></entry></devices>
+    </config>
+
+- rule: pa password chars
+  answer: WARN
+  finding: 'minimum-lowercase-letters, minimum-numeric-letters, minimum-special-characters 0: set Minimum Uppercase, Lowercase, Numeric and Special to 1 (Device > Setup > Management > Minimum Password Complexity)'
+  config: |-
+    <config version="10.1.0">
+     <mgt-config><users><entry name="admin"><phash><masked></phash></entry></users>
+      <password-complexity><enabled>yes</enabled><minimum-length>8</minimum-length><minimum-uppercase-letters>1</minimum-uppercase-letters></password-complexity></mgt-config>
+     <shared><ssl-tls-service-profile><entry name="mgmt"><protocol-settings><min-version>tls1-1</min-version></protocol-settings></entry></ssl-tls-service-profile>
+      <log-settings><system/><config/>
+       <snmptrap><entry name="t1"><version><v2c><server><entry name="s"><manager>10.0.0.8</manager></entry></server></v2c></version></entry></snmptrap></log-settings>
+      <server-profile><ldap><entry name="dir"><ssl>no</ssl></entry></ldap>
+       <syslog><entry name="siem"><server><entry name="s1"><server>10.0.0.9</server><transport>UDP</transport></entry></server></entry></syslog></server-profile></shared>
+     <devices><entry name="localhost.localdomain">
+      <deviceconfig>
+       <system><ntp-servers><primary-ntp-server><ntp-server-address>10.0.0.6</ntp-server-address><authentication-type><none/></authentication-type></primary-ntp-server></ntp-servers>
+       </system>
+      </deviceconfig>
+      <vsys><entry name="vsys1"><rulebase><security><rules>
+      </rules></security></rulebase></entry></vsys>
+     </entry></devices>
+    </config>
+
+- rule: pa password chars
+  answer: WARN
+  finding: 'minimum-uppercase-letters, minimum-lowercase-letters, minimum-numeric-letters, minimum-special-characters 0: set Minimum Uppercase, Lowercase, Numeric and Special to 1 (Device > Setup > Management > Minimum Password Complexity)'
+  config: |-
+    <config>
+    </config>
+
+- rule: pa password chars
+  answer: OK
+  config: |-
+    <config version="10.1.0">
+     <mgt-config><users><entry name="netops"><phash><masked></phash></entry></users><password-complexity><enabled>yes</enabled><minimum-length>15</minimum-length><minimum-uppercase-letters>1</minimum-uppercase-letters><minimum-lowercase-letters>1</minimum-lowercase-letters><minimum-numeric-letters>1</minimum-numeric-letters><minimum-special-characters>1</minimum-special-characters></password-complexity></mgt-config>
+     <shared><ssl-tls-service-profile><entry name="mgmt"><protocol-settings><min-version>tls1-2</min-version></protocol-settings></entry></ssl-tls-service-profile>
+      <log-settings><system><match-list><entry name="all"><send-syslog><member>siem</member></send-syslog></entry></match-list></system>
+       <snmptrap><entry name="t1"><version><v3><server><entry name="s"><manager>10.0.0.8</manager></entry></server></v3></version></entry></snmptrap></log-settings>
+      <server-profile><ldap><entry name="dir"><ssl>yes</ssl></entry></ldap>
+       <syslog><entry name="siem"><server><entry name="s1"><server>10.0.0.9</server><transport>SSL</transport></entry></server></entry></syslog></server-profile></shared>
+     <devices><entry name="localhost.localdomain"><deviceconfig>
+      <system><service><disable-telnet>yes</disable-telnet><disable-http>yes</disable-http></service>
+       <ntp-servers><primary-ntp-server><ntp-server-address>10.0.0.6</ntp-server-address><authentication-type><symmetric-key><key-id>1</key-id></symmetric-key></authentication-type></primary-ntp-server>
+        <secondary-ntp-server><ntp-server-address>10.0.0.7</ntp-server-address><authentication-type><autokey/></authentication-type></secondary-ntp-server></ntp-servers>
+       <snmp-setting><access-setting><version><v3/></version></access-setting></snmp-setting></system>
+     </deviceconfig></entry></devices>
+    </config>
+
+- rule: pa banner
+  answer: WARN
+  finding: 'no login-banner: set Login Banner (Device > Setup > Management > General Settings)'
+  config: |-
+    <config>
+    </config>
+
+- rule: pa banner
+  answer: OK
+  config: |-
+    <config version="10.1.0">
+     <shared><ssl-tls-service-profile><entry name="mgmt"><protocol-settings><min-version>tls1-2</min-version></protocol-settings></entry></ssl-tls-service-profile>
+      <log-settings><system><match-list><entry name="all"><send-syslog><member>siem</member></send-syslog></entry></match-list></system>
+       <snmptrap><entry name="t1"><version><v3><server><entry name="s"><manager>10.0.0.8</manager></entry></server></v3></version></entry></snmptrap></log-settings>
+      <server-profile><ldap><entry name="dir"><ssl>yes</ssl></entry></ldap>
+       <syslog><entry name="siem"><server><entry name="s1"><server>10.0.0.9</server><transport>SSL</transport></entry></server></entry></syslog></server-profile></shared>
+     <devices><entry name="localhost.localdomain"><deviceconfig>
+      <system><service><disable-telnet>yes</disable-telnet><disable-http>yes</disable-http></service>
+       <login-banner>Authorised use only</login-banner>
+       <ntp-servers><primary-ntp-server><ntp-server-address>10.0.0.6</ntp-server-address><authentication-type><symmetric-key><key-id>1</key-id></symmetric-key></authentication-type></primary-ntp-server>
+        <secondary-ntp-server><ntp-server-address>10.0.0.7</ntp-server-address><authentication-type><autokey/></authentication-type></secondary-ntp-server></ntp-servers>
+       <snmp-setting><access-setting><version><v3/></version></access-setting></snmp-setting></system>
+     </deviceconfig></entry></devices>
+    </config>
+
+- rule: pa ntp auth
+  answer: WARN
+  finding: 'primary-ntp-server authentication-type none: set Symmetric Key or Autokey (Device > Setup > Services)'
+  config: |-
+    <config version="10.1.0">
+     <mgt-config><users><entry name="admin"><phash><masked></phash></entry></users>
+      <password-complexity><enabled>yes</enabled><minimum-length>8</minimum-length><minimum-uppercase-letters>1</minimum-uppercase-letters></password-complexity></mgt-config>
+     <shared><ssl-tls-service-profile><entry name="mgmt"><protocol-settings><min-version>tls1-1</min-version></protocol-settings></entry></ssl-tls-service-profile>
+      <log-settings><system/><config/>
+       <snmptrap><entry name="t1"><version><v2c><server><entry name="s"><manager>10.0.0.8</manager></entry></server></v2c></version></entry></snmptrap></log-settings>
+      <server-profile><ldap><entry name="dir"><ssl>no</ssl></entry></ldap>
+       <syslog><entry name="siem"><server><entry name="s1"><server>10.0.0.9</server><transport>UDP</transport></entry></server></entry></syslog></server-profile></shared>
+     <devices><entry name="localhost.localdomain">
+      <deviceconfig>
+       <system><ntp-servers><primary-ntp-server><ntp-server-address>10.0.0.6</ntp-server-address><authentication-type><none/></authentication-type></primary-ntp-server></ntp-servers>
+       </system>
+      </deviceconfig>
+      <vsys><entry name="vsys1"><rulebase><security><rules>
+      </rules></security></rulebase></entry></vsys>
+     </entry></devices>
+    </config>
+
+- rule: pa ntp auth
+  answer: OK
+  config: |-
+    <config version="10.1.0">
+     <shared><ssl-tls-service-profile><entry name="mgmt"><protocol-settings><min-version>tls1-2</min-version></protocol-settings></entry></ssl-tls-service-profile>
+      <log-settings><system><match-list><entry name="all"><send-syslog><member>siem</member></send-syslog></entry></match-list></system>
+       <snmptrap><entry name="t1"><version><v3><server><entry name="s"><manager>10.0.0.8</manager></entry></server></v3></version></entry></snmptrap></log-settings>
+      <server-profile><ldap><entry name="dir"><ssl>yes</ssl></entry></ldap>
+       <syslog><entry name="siem"><server><entry name="s1"><server>10.0.0.9</server><transport>SSL</transport></entry></server></entry></syslog></server-profile></shared>
+     <devices><entry name="localhost.localdomain"><deviceconfig>
+      <system><service><disable-telnet>yes</disable-telnet><disable-http>yes</disable-http></service>
+       <ntp-servers><primary-ntp-server><ntp-server-address>10.0.0.6</ntp-server-address><authentication-type><symmetric-key><key-id>1</key-id></symmetric-key></authentication-type></primary-ntp-server>
+        <secondary-ntp-server><ntp-server-address>10.0.0.7</ntp-server-address><authentication-type><autokey/></authentication-type></secondary-ntp-server></ntp-servers>
+       <snmp-setting><access-setting><version><v3/></version></access-setting></snmp-setting></system>
+     </deviceconfig></entry></devices>
+    </config>
+
+- rule: pa ntp second
+  answer: WARN
+  finding: 'no secondary-ntp-server: set Secondary NTP Server (Device > Setup > Services)'
+  config: |-
+    <config>
+    </config>
+
+- rule: pa ntp second
+  answer: OK
+  config: |-
+    <config version="10.1.0">
+     <shared><ssl-tls-service-profile><entry name="mgmt"><protocol-settings><min-version>tls1-2</min-version></protocol-settings></entry></ssl-tls-service-profile>
+      <log-settings><system><match-list><entry name="all"><send-syslog><member>siem</member></send-syslog></entry></match-list></system>
+       <snmptrap><entry name="t1"><version><v3><server><entry name="s"><manager>10.0.0.8</manager></entry></server></v3></version></entry></snmptrap></log-settings>
+      <server-profile><ldap><entry name="dir"><ssl>yes</ssl></entry></ldap>
+       <syslog><entry name="siem"><server><entry name="s1"><server>10.0.0.9</server><transport>SSL</transport></entry></server></entry></syslog></server-profile></shared>
+     <devices><entry name="localhost.localdomain"><deviceconfig>
+      <system><service><disable-telnet>yes</disable-telnet><disable-http>yes</disable-http></service>
+       <ntp-servers><primary-ntp-server><ntp-server-address>10.0.0.6</ntp-server-address><authentication-type><symmetric-key><key-id>1</key-id></symmetric-key></authentication-type></primary-ntp-server>
+        <secondary-ntp-server><ntp-server-address>10.0.0.7</ntp-server-address><authentication-type><autokey/></authentication-type></secondary-ntp-server></ntp-servers>
+       <snmp-setting><access-setting><version><v3/></version></access-setting></snmp-setting></system>
+     </deviceconfig></entry></devices>
+    </config>
+
+- rule: pa config log
+  answer: WARN
+  finding: 'config logs: no syslog server profile: set one (Device > Log Settings > Configuration)'
+  config: |-
+    <config>
+    </config>
+
+- rule: pa config log
+  answer: OK
+  config: |-
+    <config version="10.1.0">
+     <mgt-config><users><entry name="admin"><phash><masked></phash></entry></users>
+      <password-complexity><enabled>yes</enabled><minimum-length>8</minimum-length><minimum-uppercase-letters>1</minimum-uppercase-letters></password-complexity></mgt-config>
+     <shared><ssl-tls-service-profile><entry name="mgmt"><protocol-settings><min-version>tls1-1</min-version></protocol-settings></entry></ssl-tls-service-profile>
+      <log-settings><system/><config/>
+       <snmptrap><entry name="t1"><version><v2c><server><entry name="s"><manager>10.0.0.8</manager></entry></server></v2c></version></entry></snmptrap></log-settings>
+      <server-profile><ldap><entry name="dir"><ssl>no</ssl></entry></ldap>
+       <syslog><entry name="siem"><server><entry name="s1"><server>10.0.0.9</server><transport>UDP</transport></entry></server></entry></syslog></server-profile></shared>
+     <devices><entry name="localhost.localdomain">
+      <deviceconfig>
+       <system><panorama-server>10.0.0.2</panorama-server><ntp-servers><primary-ntp-server><ntp-server-address>10.0.0.6</ntp-server-address><authentication-type><none/></authentication-type></primary-ntp-server></ntp-servers>
+       </system>
+      </deviceconfig>
+      <vsys><entry name="vsys1"><rulebase><security><rules>
+      </rules></security></rulebase></entry></vsys>
+     </entry></devices>
+    </config>
+
+- rule: pa snmp trap
+  answer: WARN
+  finding: 'trap profile t1: version v2c: set Version to V3 (Device > Server Profiles > SNMP Trap)'
+  config: |-
+    <config version="10.1.0">
+     <mgt-config><users><entry name="admin"><phash><masked></phash></entry></users>
+      <password-complexity><enabled>yes</enabled><minimum-length>8</minimum-length><minimum-uppercase-letters>1</minimum-uppercase-letters></password-complexity></mgt-config>
+     <shared><ssl-tls-service-profile><entry name="mgmt"><protocol-settings><min-version>tls1-1</min-version></protocol-settings></entry></ssl-tls-service-profile>
+      <log-settings><system/><config/>
+       <snmptrap><entry name="t1"><version><v2c><server><entry name="s"><manager>10.0.0.8</manager></entry></server></v2c></version></entry></snmptrap></log-settings>
+      <server-profile><ldap><entry name="dir"><ssl>no</ssl></entry></ldap>
+       <syslog><entry name="siem"><server><entry name="s1"><server>10.0.0.9</server><transport>UDP</transport></entry></server></entry></syslog></server-profile></shared>
+     <devices><entry name="localhost.localdomain">
+      <deviceconfig>
+       <system><ntp-servers><primary-ntp-server><ntp-server-address>10.0.0.6</ntp-server-address><authentication-type><none/></authentication-type></primary-ntp-server></ntp-servers>
+       </system>
+      </deviceconfig>
+      <vsys><entry name="vsys1"><rulebase><security><rules>
+      </rules></security></rulebase></entry></vsys>
+     </entry></devices>
+    </config>
+
+- rule: pa snmp trap
+  answer: OK
+  config: |-
+    <config version="10.1.0">
+     <shared><ssl-tls-service-profile><entry name="mgmt"><protocol-settings><min-version>tls1-2</min-version></protocol-settings></entry></ssl-tls-service-profile>
+      <log-settings><system><match-list><entry name="all"><send-syslog><member>siem</member></send-syslog></entry></match-list></system>
+       <snmptrap><entry name="t1"><version><v3><server><entry name="s"><manager>10.0.0.8</manager></entry></server></v3></version></entry></snmptrap></log-settings>
+      <server-profile><ldap><entry name="dir"><ssl>yes</ssl></entry></ldap>
+       <syslog><entry name="siem"><server><entry name="s1"><server>10.0.0.9</server><transport>SSL</transport></entry></server></entry></syslog></server-profile></shared>
+     <devices><entry name="localhost.localdomain"><deviceconfig>
+      <system><service><disable-telnet>yes</disable-telnet><disable-http>yes</disable-http></service>
+       <ntp-servers><primary-ntp-server><ntp-server-address>10.0.0.6</ntp-server-address><authentication-type><symmetric-key><key-id>1</key-id></symmetric-key></authentication-type></primary-ntp-server>
+        <secondary-ntp-server><ntp-server-address>10.0.0.7</ntp-server-address><authentication-type><autokey/></authentication-type></secondary-ntp-server></ntp-servers>
+       <snmp-setting><access-setting><version><v3/></version></access-setting></snmp-setting></system>
+     </deviceconfig></entry></devices>
+    </config>
+
+- rule: pa ldap ssl
+  answer: WARN
+  finding: 'LDAP profile dir: ssl no: tick Require SSL/TLS (Device > Server Profiles > LDAP)'
+  config: |-
+    <config version="10.1.0">
+     <mgt-config><users><entry name="admin"><phash><masked></phash></entry></users>
+      <password-complexity><enabled>yes</enabled><minimum-length>8</minimum-length><minimum-uppercase-letters>1</minimum-uppercase-letters></password-complexity></mgt-config>
+     <shared><ssl-tls-service-profile><entry name="mgmt"><protocol-settings><min-version>tls1-1</min-version></protocol-settings></entry></ssl-tls-service-profile>
+      <log-settings><system/><config/>
+       <snmptrap><entry name="t1"><version><v2c><server><entry name="s"><manager>10.0.0.8</manager></entry></server></v2c></version></entry></snmptrap></log-settings>
+      <server-profile><ldap><entry name="dir"><ssl>no</ssl></entry></ldap>
+       <syslog><entry name="siem"><server><entry name="s1"><server>10.0.0.9</server><transport>UDP</transport></entry></server></entry></syslog></server-profile></shared>
+     <devices><entry name="localhost.localdomain">
+      <deviceconfig>
+       <system><ntp-servers><primary-ntp-server><ntp-server-address>10.0.0.6</ntp-server-address><authentication-type><none/></authentication-type></primary-ntp-server></ntp-servers>
+       </system>
+      </deviceconfig>
+      <vsys><entry name="vsys1"><rulebase><security><rules>
+      </rules></security></rulebase></entry></vsys>
+     </entry></devices>
+    </config>
+
+- rule: pa ldap ssl
+  answer: OK
+  config: |-
+    <config version="10.1.0">
+     <shared><ssl-tls-service-profile><entry name="mgmt"><protocol-settings><min-version>tls1-2</min-version></protocol-settings></entry></ssl-tls-service-profile>
+      <log-settings><system><match-list><entry name="all"><send-syslog><member>siem</member></send-syslog></entry></match-list></system>
+       <snmptrap><entry name="t1"><version><v3><server><entry name="s"><manager>10.0.0.8</manager></entry></server></v3></version></entry></snmptrap></log-settings>
+      <server-profile><ldap><entry name="dir"><ssl>yes</ssl></entry></ldap>
+       <syslog><entry name="siem"><server><entry name="s1"><server>10.0.0.9</server><transport>SSL</transport></entry></server></entry></syslog></server-profile></shared>
+     <devices><entry name="localhost.localdomain"><deviceconfig>
+      <system><service><disable-telnet>yes</disable-telnet><disable-http>yes</disable-http></service>
+       <ntp-servers><primary-ntp-server><ntp-server-address>10.0.0.6</ntp-server-address><authentication-type><symmetric-key><key-id>1</key-id></symmetric-key></authentication-type></primary-ntp-server>
+        <secondary-ntp-server><ntp-server-address>10.0.0.7</ntp-server-address><authentication-type><autokey/></authentication-type></secondary-ntp-server></ntp-servers>
+       <snmp-setting><access-setting><version><v3/></version></access-setting></snmp-setting></system>
+     </deviceconfig></entry></devices>
+    </config>
+
+- rule: pa syslog udp
+  answer: WARN
+  finding: 'syslog profile siem: transport UDP: set Transport to SSL (Device > Server Profiles > Syslog)'
+  config: |-
+    <config version="10.1.0">
+     <mgt-config><users><entry name="admin"><phash><masked></phash></entry></users>
+      <password-complexity><enabled>yes</enabled><minimum-length>8</minimum-length><minimum-uppercase-letters>1</minimum-uppercase-letters></password-complexity></mgt-config>
+     <shared><ssl-tls-service-profile><entry name="mgmt"><protocol-settings><min-version>tls1-1</min-version></protocol-settings></entry></ssl-tls-service-profile>
+      <log-settings><system/><config/>
+       <snmptrap><entry name="t1"><version><v2c><server><entry name="s"><manager>10.0.0.8</manager></entry></server></v2c></version></entry></snmptrap></log-settings>
+      <server-profile><ldap><entry name="dir"><ssl>no</ssl></entry></ldap>
+       <syslog><entry name="siem"><server><entry name="s1"><server>10.0.0.9</server><transport>UDP</transport></entry></server></entry></syslog></server-profile></shared>
+     <devices><entry name="localhost.localdomain">
+      <deviceconfig>
+       <system><ntp-servers><primary-ntp-server><ntp-server-address>10.0.0.6</ntp-server-address><authentication-type><none/></authentication-type></primary-ntp-server></ntp-servers>
+       </system>
+      </deviceconfig>
+      <vsys><entry name="vsys1"><rulebase><security><rules>
+      </rules></security></rulebase></entry></vsys>
+     </entry></devices>
+    </config>
+
+- rule: pa syslog udp
+  answer: OK
+  config: |-
+    <config version="10.1.0">
+     <shared><ssl-tls-service-profile><entry name="mgmt"><protocol-settings><min-version>tls1-2</min-version></protocol-settings></entry></ssl-tls-service-profile>
+      <log-settings><system><match-list><entry name="all"><send-syslog><member>siem</member></send-syslog></entry></match-list></system>
+       <snmptrap><entry name="t1"><version><v3><server><entry name="s"><manager>10.0.0.8</manager></entry></server></v3></version></entry></snmptrap></log-settings>
+      <server-profile><ldap><entry name="dir"><ssl>yes</ssl></entry></ldap>
+       <syslog><entry name="siem"><server><entry name="s1"><server>10.0.0.9</server><transport>SSL</transport></entry></server></entry></syslog></server-profile></shared>
+     <devices><entry name="localhost.localdomain"><deviceconfig>
+      <system><service><disable-telnet>yes</disable-telnet><disable-http>yes</disable-http></service>
+       <ntp-servers><primary-ntp-server><ntp-server-address>10.0.0.6</ntp-server-address><authentication-type><symmetric-key><key-id>1</key-id></symmetric-key></authentication-type></primary-ntp-server>
+        <secondary-ntp-server><ntp-server-address>10.0.0.7</ntp-server-address><authentication-type><autokey/></authentication-type></secondary-ntp-server></ntp-servers>
+       <snmp-setting><access-setting><version><v3/></version></access-setting></snmp-setting></system>
+     </deviceconfig></entry></devices>
+    </config>

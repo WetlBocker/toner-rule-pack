@@ -1,0 +1,266 @@
+# HPE Aruba: what each rule answers for a configuration. Every rule has one that breaks it and one that keeps it; see docs/rules.md.
+
+- rule: hp telnet
+  platform: aruba_osswitch
+  answer: FAIL
+  finding: 'no telnet-server is not set: set no telnet-server'
+  config: |-
+    ; J9774A Configuration Editor; Created on release #YA.16.10.0003
+
+- rule: hp telnet
+  platform: aruba_osswitch
+  answer: OK
+  config: |-
+    ; J9774A Configuration Editor; Created on release #YA.16.10.0003
+    no telnet-server
+
+- rule: hp http
+  platform: aruba_osswitch
+  answer: FAIL
+  finding: 'no web-management plaintext is not set: set web-management ssl and no web-management plaintext'
+  config: |-
+    ; J9774A Configuration Editor; Created on release #YA.16.10.0003
+
+- rule: hp http
+  platform: aruba_osswitch
+  answer: OK
+  config: |-
+    ; J9774A Configuration Editor; Created on release #YA.16.10.0003
+    no web-management plaintext
+
+- rule: hp snmp community
+  platform: aruba_osswitch
+  answer: FAIL
+  finding: 'read-write community: snmp-server community <masked>: set it to restricted'
+  config: |-
+    ; J9774A Configuration Editor; Created on release #YA.16.10.0003
+    snmp-server community "corp99" operator unrestricted
+
+- rule: hp snmp community
+  platform: aruba_aoscx
+  answer: FAIL
+  finding: 'snmp-server community <masked>: change it (snmp-server community)'
+  config: |-
+    !Version ArubaOS-CX FL.10.10.1000
+    snmp-server community public
+
+- rule: hp snmp community
+  platform: aruba_osswitch
+  answer: OK
+  config: |-
+    ; J9774A Configuration Editor; Created on release #YA.16.10.0003
+    snmp-server community "corp99" operator
+
+- rule: hp snmp community
+  platform: aruba_osswitch
+  answer: N/A
+  finding: '1 community; whether one is public, private or read-write cannot be told, the stored backup masks it (Settings > Config backups)'
+  config: |-
+    ; J9774A Configuration Editor; Created on release #YA.16.10.0003
+    snmp-server community <masked>
+
+- rule: hp snmp community
+  platform: aruba_aoscx
+  answer: N/A
+  finding: '2 communities; whether one is public or private cannot be told, the stored backup masks it (Settings > Config backups)'
+  config: |-
+    !Version ArubaOS-CX FL.10.10.1000
+    snmp-server community <masked>
+    snmp-server community mon
+
+- rule: hp snmp v2c
+  platform: aruba_osswitch
+  answer: WARN
+  finding: '1 community: remove snmp-server community and use SNMPv3 (snmpv3 only on ArubaOS-Switch)'
+  config: |-
+    ; J9774A Configuration Editor; Created on release #YA.16.10.0003
+    snmp-server community <masked>
+
+- rule: hp snmp v2c
+  platform: aruba_osswitch
+  answer: OK
+  config: |-
+    ; J9774A Configuration Editor; Created on release #YA.16.10.0003
+    snmpv3 only
+    snmp-server community "public" operator
+
+- rule: hp lockout
+  platform: aruba_aoscx
+  answer: WARN
+  finding: 'aaa authentication limit-login-attempts is not set: set aaa authentication limit-login-attempts'
+  config: |-
+    !Version ArubaOS-CX FL.10.10.1000
+
+- rule: hp lockout
+  platform: aruba_osswitch
+  answer: WARN
+  finding: 'aaa authentication lockout-delay is not set: set aaa authentication lockout-delay'
+  config: |-
+    ; J9774A Configuration Editor; Created on release #YA.16.10.0003
+
+- rule: hp lockout
+  platform: aruba_osswitch
+  answer: OK
+  config: |-
+    ; J9774A Configuration Editor; Created on release #YA.16.10.0003
+    aaa authentication lockout-delay 60
+
+- rule: hp lockout
+  platform: aruba_aoscx
+  answer: OK
+  config: |-
+    !Version ArubaOS-CX FL.10.10.1000
+    aaa authentication limit-login-attempts 3 lockout-time 300
+
+- rule: hp lockout
+  platform: aruba_aoscx
+  answer: N/A
+  finding: 'Remote AAA is in use, so a local lockout cannot be set.'
+  config: |-
+    !Version ArubaOS-CX FL.10.10.1000
+    aaa authentication login default group radius local
+
+- rule: hp password length
+  platform: aruba_aoscx
+  answer: WARN
+  finding: 'aaa authentication minimum-password-length 8: set aaa authentication minimum-password-length 15'
+  config: |-
+    !Version ArubaOS-CX FL.10.10.1000
+    aaa authentication minimum-password-length 8
+
+- rule: hp password length
+  answer: WARN
+  finding: 'password minimum-length 8: set password minimum-length 15'
+  config: |-
+    ; J9774A Configuration Editor; Created on release #YA.16.10.0003
+    password minimum-length 8
+
+- rule: hp password length
+  platform: aruba_osswitch
+  answer: WARN
+  finding: 'password minimum-length not set: set password minimum-length 15'
+  config: |-
+    ; J9774A Configuration Editor; Created on release #YA.16.10.0003
+
+- rule: hp password length
+  platform: aruba_aoscx
+  answer: OK
+  config: |-
+    !Version ArubaOS-CX FL.10.10.1000
+    aaa authentication minimum-password-length 15
+
+- rule: hp password length
+  platform: aruba_osswitch
+  answer: N/A
+  finding: 'the minimum length, the stored backup masks it (Settings > Config backups)'
+  config: |-
+    ; J9774A Configuration Editor; Created on release #YA.16.10.0003
+    password <masked>
+
+- rule: hp timeout
+  platform: aruba_aoscx
+  answer: WARN
+  finding: 'session-timeout 0: set session-timeout 10'
+  config: |-
+    !Version ArubaOS-CX FL.10.10.1000
+    session-timeout 0
+
+- rule: hp timeout
+  platform: aruba_aoscx
+  answer: OK
+  config: |-
+    !Version ArubaOS-CX FL.10.10.1000
+    session-timeout 10
+
+- rule: hp banner
+  platform: aruba_osswitch
+  answer: WARN
+  finding: 'no banner motd or banner exec: set one'
+  config: |-
+    ; J9774A Configuration Editor; Created on release #YA.16.10.0003
+
+- rule: hp banner
+  platform: aruba_osswitch
+  answer: OK
+  config: |-
+    ; J9774A Configuration Editor; Created on release #YA.16.10.0003
+    banner motd "Authorized use only"
+
+- rule: hp logging
+  platform: aruba_osswitch
+  answer: WARN
+  finding: 'no logging host: set logging {server}'
+  config: |-
+    ; J9774A Configuration Editor; Created on release #YA.16.10.0003
+
+- rule: hp logging
+  platform: aruba_osswitch
+  answer: OK
+  config: |-
+    ; J9774A Configuration Editor; Created on release #YA.16.10.0003
+    logging 10.0.0.5
+
+- rule: hp ntp
+  platform: aruba_osswitch
+  answer: WARN
+  finding: 'no ntp server: set ntp server'
+  config: |-
+    ; J9774A Configuration Editor; Created on release #YA.16.10.0003
+
+- rule: hp ntp
+  platform: aruba_aoscx
+  answer: OK
+  config: |-
+    !Version ArubaOS-CX FL.10.10.1000
+    ntp server 10.0.0.1
+
+- rule: hp ntp auth
+  platform: aruba_aoscx
+  answer: WARN
+  finding: 'ntp authentication and ntp authentication-key not set: set ntp authentication and ntp authentication-key'
+  config: |-
+    !Version ArubaOS-CX FL.10.10.1000
+    ntp server 10.0.0.1
+
+- rule: hp ntp auth
+  platform: aruba_aoscx
+  answer: OK
+  config: |-
+    !Version ArubaOS-CX FL.10.10.1000
+    ntp server 10.0.0.1 vrf mgmt
+    ntp authentication
+    ntp authentication-key 1 md5 <masked>
+
+- rule: hp ntp auth
+  platform: aruba_aoscx
+  answer: OK
+  config: |-
+    !Version ArubaOS-CX FL.10.10.1000
+
+- rule: hp mgmt acl
+  platform: aruba_osswitch
+  answer: WARN
+  finding: 'no ip authorized-manager: add ip authorized-manager lines'
+  config: |-
+    ; J9774A Configuration Editor; Created on release #YA.16.10.0003
+
+- rule: hp mgmt acl
+  platform: aruba_osswitch
+  answer: OK
+  config: |-
+    ; J9774A Configuration Editor; Created on release #YA.16.10.0003
+    ip authorized-managers 10.0.0.0 255.255.255.0 access manager
+
+- rule: hp accounting
+  platform: aruba_osswitch
+  answer: WARN
+  finding: 'no aaa accounting: set aaa accounting'
+  config: |-
+    ; J9774A Configuration Editor; Created on release #YA.16.10.0003
+
+- rule: hp accounting
+  platform: aruba_osswitch
+  answer: OK
+  config: |-
+    ; J9774A Configuration Editor; Created on release #YA.16.10.0003
+    aaa accounting exec start-stop radius

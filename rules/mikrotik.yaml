@@ -1,0 +1,181 @@
+# MikroTik. See docs/rules.md for what each line means.
+vendor: mikrotik
+name: 'MikroTik'
+config: 'RouterOS'
+format: routeros
+
+sources:                    # the vendor's own pages, named by the rules below
+  securing:
+    title: 'MikroTik: Securing your router'
+    url: https://manual.mikrotik.com/docs/getting-started/securing-your-router/
+  services:
+    title: 'MikroTik: Services'
+    url: https://manual.mikrotik.com/docs/system-information-and-utilities/services/
+  snmp:
+    title: 'MikroTik: SNMP'
+    url: https://manual.mikrotik.com/docs/diagnostics-monitoring-and-troubleshooting/snmp/
+  dns:
+    title: 'MikroTik: DNS'
+    url: https://manual.mikrotik.com/docs/network-management/dns/
+  log:
+    title: 'MikroTik: Log'
+    url: https://manual.mikrotik.com/docs/diagnostics-monitoring-and-troubleshooting/log/
+  ntp:
+    title: 'MikroTik: NTP'
+    url: https://manual.mikrotik.com/docs/system-information-and-utilities/ntp/
+  upnp:
+    title: 'MikroTik: UPnP'
+    url: https://manual.mikrotik.com/docs/firewall-and-quality-of-service/upnp/
+  socks:
+    title: 'MikroTik: SOCKS'
+    url: https://manual.mikrotik.com/docs/network-management/socks/
+
+rules:
+- id: mt telnet http
+  name: 'Telnet, FTP or HTTP service on'
+  severity: FAIL
+  why: 'All three send the password in clear text.'
+  fix: '/ip service disable telnet,ftp,www'
+  links: [securing, services]
+  plain:
+    problem: 'Device sign-ins sent unencrypted'
+    meaning: 'Someone on the network can read the password.'
+  script: telnet_http
+
+- id: mt api
+  name: 'API service on in clear'
+  severity: WARN
+  why: 'The API without TLS sends the password and commands in clear text.'
+  fix: '/ip service disable api. Programs that need it can use api-ssl.'
+  links: [securing, services]
+  script: api
+
+- id: mt service address
+  name: 'Management with no source limit'
+  severity: WARN
+  why: 'Without a source address, everyone who reaches the router can try to sign in.'
+  fix: '/ip service set ssh,winbox address= with the management network, and the same for api-ssl and www-ssl when they are on.'
+  links: [securing, services]
+  script: service_address
+
+- id: mt mac server
+  name: 'MAC access on every interface'
+  severity: WARN
+  why: 'MAC Telnet and MAC WinBox need no IP address, so everyone on the same network segment can try to sign in, past the IP firewall.'
+  fix: >-
+    /tool mac-server set allowed-interface-list=none and /tool mac-server mac-winbox set allowed-interface-list=none, or a list of management
+    interfaces.
+  links: [securing]
+  script: mac_server
+
+- id: mt neighbor
+  name: 'Neighbor discovery on every interface'
+  severity: WARN
+  why: 'Neighbor discovery tells everyone on the network the router''s name, model and version.'
+  fix: '/ip neighbor discovery-settings set discover-interface-list=none, or a list of inside interfaces.'
+  links: [securing]
+  check:
+    setting: ['/ip neighbor discovery-settings', 'discover-interface-list']
+    default: 'all'
+    is_not: 'all'
+    finding: 'discover-interface-list all: /ip neighbor discovery-settings set discover-interface-list=none'
+
+- id: mt bandwidth
+  name: 'Bandwidth server on'
+  severity: WARN
+  why: 'The bandwidth server lets others load the router and its lines on purpose.'
+  fix: '/tool bandwidth-server set enabled=no'
+  links: [securing]
+  check:
+    setting: ['/tool bandwidth-server', 'enabled']
+    is: 'no'
+    finding: 'bandwidth-server is on: /tool bandwidth-server set enabled=no'
+
+- id: mt proxy
+  name: 'Proxy, SOCKS or UPnP on'
+  severity: WARN
+  why: 'An open proxy or SOCKS server passes on traffic for strangers, and UPnP lets any program open ports to the inside.'
+  fix: 'Set enabled=no under /ip proxy, /ip socks and /ip upnp.'
+  links: [securing, upnp, socks]
+  script: proxy
+
+- id: mt ssh
+  name: 'SSH strong crypto off'
+  severity: WARN
+  why: 'Without it, SSH also accepts older, weaker ciphers.'
+  fix: '/ip ssh set strong-crypto=yes'
+  links: [securing]
+  check:
+    setting: ['/ip ssh', 'strong-crypto']
+    is: 'yes'
+    finding: 'strong-crypto is off: /ip ssh set strong-crypto=yes'
+
+- id: mt firewall
+  name: 'No input firewall drop rule'
+  severity: WARN
+  why: 'Without a rule that drops the rest, everything that reaches the router can reach its services.'
+  fix: 'Accept known connections and the management network in chain=input, then add a last rule with action=drop under /ip firewall filter.'
+  links: [securing]
+  script: firewall
+
+- id: mt ipv6 firewall
+  name: 'No IPv6 input firewall drop rule'
+  severity: WARN
+  why: 'The IPv4 rules don''t cover IPv6, so the router can be open there while it looks closed.'
+  fix: 'Add the same input rules under /ipv6 firewall filter, or set disable-ipv6=yes under /ipv6 settings when IPv6 isn''t used.'
+  links: [securing]
+  script: ipv6_firewall
+
+- id: mt dns
+  name: 'DNS open to remote requests'
+  severity: WARN
+  why: 'A router that answers DNS for everyone is used to flood others.'
+  fix: 'Drop port 53 from outside in chain=input, or set allow-remote-requests=no under /ip dns.'
+  links: [dns, securing]
+  script: dns
+
+- id: mt snmp public
+  name: 'SNMP community public, or write access'
+  severity: FAIL
+  why: 'public and private are the first communities that are tried, and write access lets them change the router.'
+  fix: 'Rename the community and set write-access=no under /snmp community.'
+  links: [snmp]
+  plain:
+    problem: 'Devices that can be read or changed with a well-known password'
+    meaning: 'Anyone on the network can try it.'
+  script: snmp_public
+
+- id: mt snmp addresses
+  name: 'SNMP community open to any address'
+  severity: WARN
+  why: 'Without addresses, everyone who knows or guesses the community can read the router.'
+  fix: 'Set addresses= to the management network under /snmp community.'
+  links: [snmp]
+  script: snmp_addresses
+
+- id: mt snmp v2c
+  name: 'SNMP version 1 or 2c in use'
+  severity: WARN
+  why: 'Without security, the community and all the answers are sent in clear text.'
+  fix: 'Set security=private with authentication and encryption passwords under /snmp community, which makes it SNMPv3.'
+  links: [snmp]
+  script: snmp_v2c
+
+- id: mt syslog
+  name: 'No logging host'
+  severity: WARN
+  why: 'Messages kept only in memory are lost when the router restarts, and can be cleared by whoever got in.'
+  fix: 'Add an action with target=remote and the log server''s address under /system logging action, and use it in /system logging.'
+  links: [log]
+  script: syslog
+
+- id: mt ntp
+  name: 'NTP client off'
+  severity: WARN
+  why: 'With a clock that drifts, log times are wrong and certificates can fail.'
+  fix: '/system ntp client set enabled=yes with servers.'
+  links: [ntp]
+  check:
+    setting: ['/system ntp client', 'enabled']
+    is: 'yes'
+    finding: 'NTP client not enabled: /system ntp client set enabled=yes'
