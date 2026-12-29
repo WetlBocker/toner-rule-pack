@@ -348,6 +348,31 @@
   config: |-
     version 21.4R3;
 
+- rule: jn ntp auth
+  answer: OK
+  config: |-
+    system {
+        ntp {
+            server 10.0.0.1 {
+                nts;
+            }
+            server 10.0.0.2 nts;
+        }
+    }
+
+- rule: jn ntp auth
+  answer: WARN
+  finding: 'authentication-key and trusted-key not set: set system ntp authentication-key and trusted-key'
+  config: |-
+    system {
+        ntp {
+            server 10.0.0.1 {
+                nts;
+            }
+            server 10.0.0.2;
+        }
+    }
+
 - rule: jn lo0 filter
   answer: WARN
   finding: 'lo0 unit 0: no family inet filter input: set interfaces lo0 unit 0 family inet filter input'
@@ -513,6 +538,155 @@
     }
 
 - rule: jn untrust services
+  answer: N/A
+  finding: 'Does not apply to this platform.'
+  config: |-
+    version 21.4R3;
+
+- rule: jn untrust services
+  answer: FAIL
+  finding: 'security-zone untrust: host-inbound-traffic system-services any-service: list only the services needed'
+  config: |-
+    version 23.4R2;
+    security {
+        zones {
+            security-zone untrust {
+                host-inbound-traffic {
+                    system-services {
+                        any-service;
+                    }
+                }
+            }
+        }
+    }
+
+- rule: jn untrust services
+  answer: OK
+  config: |-
+    version 23.4R2;
+    security {
+        zones {
+            security-zone untrust {
+                host-inbound-traffic {
+                    system-services {
+                        ike;
+                    }
+                }
+            }
+        }
+    }
+
+- rule: jn rest http
+  answer: FAIL
+  finding: 'rest http: delete system services rest http'
+  config: |-
+    system {
+        services {
+            rest {
+                http {
+                    port 3000;
+                }
+                https {
+                    server-certificate web;
+                }
+            }
+        }
+    }
+
+- rule: jn rest http
+  answer: FAIL
+  finding: 'rest http: delete system services rest http'
+  config: |-
+    system {
+        services {
+            rest {
+                http {
+                    addresses [ 127.0.0.1 10.0.0.1 ];
+                }
+            }
+        }
+    }
+
+- rule: jn rest http
+  answer: OK
+  config: |-
+    system {
+        services {
+            rest {
+                http {
+                    addresses 127.0.0.1;
+                }
+            }
+        }
+    }
+
+- rule: jn rest http
+  answer: OK
+  config: |-
+    system {
+        services {
+            rest {
+                control {
+                    allowed-sources 10.0.0.5;
+                }
+                https {
+                    server-certificate web;
+                }
+            }
+        }
+    }
+
+- rule: jn vpn weak
+  answer: WARN
+  finding: 'IKE proposal branch: dh-group group2, authentication-algorithm sha1, encryption-algorithm 3des-cbc; IPsec proposal branch: authentication-algorithm hmac-sha1-96'
+  config: |-
+    version 23.4R2;
+    security {
+        ike {
+            proposal branch {
+                authentication-method pre-shared-keys;
+                dh-group group2;
+                authentication-algorithm sha1;
+                encryption-algorithm 3des-cbc;
+            }
+            proposal hq {
+                authentication-method pre-shared-keys;
+                dh-group group20;
+                authentication-algorithm sha-256;
+                encryption-algorithm aes-256-cbc;
+            }
+        }
+        ipsec {
+            proposal branch {
+                protocol esp;
+                authentication-algorithm hmac-sha1-96;
+                encryption-algorithm aes-256-cbc;
+            }
+        }
+    }
+
+- rule: jn vpn weak
+  answer: OK
+  config: |-
+    version 23.4R2;
+    security {
+        ike {
+            proposal hq {
+                authentication-method pre-shared-keys;
+                dh-group group20;
+                authentication-algorithm sha-256;
+                encryption-algorithm aes-256-cbc;
+            }
+        }
+        ipsec {
+            proposal hq {
+                protocol esp;
+                encryption-algorithm aes-256-gcm;
+            }
+        }
+    }
+
+- rule: jn vpn weak
   answer: N/A
   finding: 'Does not apply to this platform.'
   config: |-

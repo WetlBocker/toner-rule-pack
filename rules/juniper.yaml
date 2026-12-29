@@ -4,37 +4,58 @@ name: 'Juniper'
 config: 'Junos'
 format: junos
 
-sources:                    # the vendor's own pages, named by the rules below
+sources:                    # the vendor's own pages, named by the rules below. Juniper is part of HPE now, and its documentation moved there
   remote-access:
     title: 'Junos OS: Remote Access Overview'
-    url: https://www.juniper.net/documentation/us/en/software/junos/user-access/topics/topic-map/junos-software-remote-access-overview.html
+    url: https://networkingdocs.hpe.com/documentation/us/en/software/junos/user-access/topics/topic-map/junos-software-remote-access-overview.html
+  web-access:
+    title: 'Junos OS: Secure Web Access for Remote Management'
+    url: https://networkingdocs.hpe.com/documentation/us/en/software/junos/user-access/topics/topic-map/secure-web-access-remote-management.html
+  rest-api:
+    title: 'Junos OS: Configuring the REST API'
+    url: https://networkingdocs.hpe.com/documentation/us/en/software/junos/rest-api/topics/task/rest-api-configuring.html
   login-settings:
     title: 'Junos OS: Login Settings'
-    url: https://www.juniper.net/documentation/us/en/software/junos/user-access/topics/topic-map/junos-os-login-settings.html
+    url: https://networkingdocs.hpe.com/documentation/us/en/software/junos/user-access/topics/topic-map/junos-os-login-settings.html
   passwords:
     title: 'Junos OS: Plain-Text Passwords'
-    url: https://www.juniper.net/documentation/en_US/junos/topics/concept/authentication-plain-text-password-requirements.html
+    url: https://networkingdocs.hpe.com/documentation/us/en/software/junos/user-access/topics/topic-map/user-access-plaintext-password.html
   snmp-communities:
     title: 'Junos OS: Configure SNMP Communities'
-    url: https://www.juniper.net/documentation/us/en/software/junos/network-mgmt/topics/topic-map/snmp-communities.html
+    url: https://networkingdocs.hpe.com/documentation/us/en/software/junos/network-mgmt/topics/topic-map/snmp-communities.html
   snmpv3:
     title: 'Junos OS: Configure SNMPv3'
-    url: https://www.juniper.net/documentation/us/en/software/junos/network-mgmt/topics/topic-map/configure-snmpv3.html
+    url: https://networkingdocs.hpe.com/documentation/us/en/software/junos/network-mgmt/topics/topic-map/configure-snmpv3.html
   syslog:
     title: 'Junos OS: Direct System Log Messages to a Remote Destination'
-    url: https://www.juniper.net/documentation/en_US/junos/topics/topic-map/directing-system-log-messages-to-a-remote-destination.html
+    url: https://networkingdocs.hpe.com/documentation/us/en/software/junos/network-mgmt/topics/topic-map/directing-system-log-messages-to-a-remote-destination.html
   ntp:
-    title: 'Junos OS: NTP client and server mode'
-    url: https://www.juniper.net/documentation/en_US/junos/topics/task/configuration/ntp-configuring-client-server-mode.html
+    title: 'Junos OS: Example: Configure NTP'
+    url: https://networkingdocs.hpe.com/documentation/us/en/software/junos/time-mgmt/topics/example/example-configure-ntp.html
+  ntp-keys:
+    title: 'Junos OS: NTP Authentication Keys'
+    url: https://networkingdocs.hpe.com/documentation/us/en/software/junos/time-mgmt/topics/concept/ntp-authentication-keys.html
+  ntp-statement:
+    title: 'Junos OS: ntp statement'
+    url: https://networkingdocs.hpe.com/documentation/us/en/software/junos/cli-reference/topics/ref/statement/ntp-edit-system.html
   lo0-filter:
     title: 'Junos OS: Firewall filter that protects the Routing Engine'
-    url: https://www.juniper.net/documentation/us/en/software/junos/routing-policy/topics/example/routing-stateless-firewall-filter-security-protect-against-tcp-and-icmp-flood-configuring.html
+    url: https://networkingdocs.hpe.com/documentation/us/en/software/junos/routing-policy/topics/example/routing-stateless-firewall-filter-security-protect-against-tcp-and-icmp-flood-configuring.html
   security-zones:
     title: 'Junos OS: Security Zones'
-    url: https://www.juniper.net/documentation/us/en/software/junos/security-policies/topics/topic-map/security-zone-configuration.html
+    url: https://networkingdocs.hpe.com/documentation/us/en/software/junos/security-policies/topics/topic-map/security-zone-configuration.html
   security-policies:
     title: 'Junos OS: Configuring Security Policies'
-    url: https://www.juniper.net/documentation/us/en/software/junos/security-policies/topics/topic-map/security-policy-configuration.html
+    url: https://networkingdocs.hpe.com/documentation/us/en/software/junos/security-policies/topics/topic-map/security-policy-configuration.html
+  host-inbound:
+    title: 'Junos OS: system-services (Security Zones Host Inbound Traffic)'
+    url: https://networkingdocs.hpe.com/documentation/us/en/software/junos/cli-reference/topics/ref/statement/security-edit-system-service-zone-host-inbound-traffic.html
+  ike-encryption:
+    title: 'Junos OS: encryption-algorithm (Security IKE)'
+    url: https://networkingdocs.hpe.com/documentation/us/en/software/junos/cli-reference/topics/ref/statement/encryption-algorithm-edit-security-ike.html
+  changed-25-4:
+    title: 'Junos OS 25.4R1 for SRX: What''s Changed'
+    url: https://networkingdocs.hpe.com/documentation/us/en/software/junos/release-notes/25.4/junos-release-notes-25.4r1/topics/what-changed/srx-what-change-cover.html
 
 rules:
 - id: jn telnet http
@@ -42,7 +63,7 @@ rules:
   severity: FAIL
   why: 'Both send the administrator''s password in clear text.'
   fix: 'delete system services telnet and delete system services web-management http'
-  links: [remote-access]
+  links: [remote-access, web-access]
   plain:
     problem: 'Device sign-ins sent unencrypted'
     meaning: 'Someone on the network can read the password.'
@@ -53,7 +74,7 @@ rules:
   severity: WARN
   why: 'These old services send passwords in clear text or give away who is signed in.'
   fix: 'delete system services for each of ftp, finger, rlogin, rsh and xnm-clear-text that is there.'
-  links: [remote-access]
+  links: [remote-access, security-zones]
   script: services
 
 - id: jn ssh root
@@ -153,8 +174,10 @@ rules:
   name: 'NTP not authenticated'
   severity: WARN
   why: 'Without authentication, someone who can answer as the time server can change the device''s clock.'
-  fix: 'set system ntp authentication-key and set system ntp trusted-key, with the key on each server.'
-  links: [ntp]
+  fix: >-
+    set system ntp authentication-key and set system ntp trusted-key, with the key on each server. Where Junos and the time server have Network
+    Time Security, set system ntp server ADDRESS nts does it too.
+  links: [ntp-keys, ntp-statement]
   script: ntp_auth
 
 - id: jn lo0 filter
@@ -182,9 +205,34 @@ rules:
   name: 'Untrust zone allows all services in'
   severity: FAIL
   why: 'With all services on, the firewall''s own sign-in and management answer the internet.'
-  fix: 'Delete system-services all from the zone''s host-inbound-traffic and list only what is needed, such as ike.'
-  links: [security-zones]
+  fix: 'Delete system-services all and any-service from the zone''s host-inbound-traffic and list only what is needed, such as ike.'
+  links: [security-zones, host-inbound]
   plain:
     problem: 'Firewall management open to the internet'
     meaning: 'Anyone on the internet can try to sign in.'
   script: zone_services
+
+- id: jn rest http
+  name: 'REST API over HTTP'
+  severity: FAIL
+  why: 'The REST API signs in with a user''s password, and over HTTP it is sent in clear text.'
+  fix: >-
+    delete system services rest http. If something uses the REST API, first set up system services rest https with a certificate, and
+    system services rest control allowed-sources with its addresses.
+  links: [rest-api]
+  plain:
+    problem: 'Device sign-ins sent unencrypted'
+    meaning: 'Someone on the network can read the password.'
+  added: '2026.12.29.1'
+  script: rest_http
+
+- id: jn vpn weak
+  name: 'VPN proposal with weak algorithms'
+  severity: WARN
+  why: 'DES, 3DES, MD5, SHA-1 and the Diffie-Hellman groups 1, 2 and 5 are outdated, and Junos has deprecated them for VPNs.'
+  fix: >-
+    Use aes-256-cbc or aes-256-gcm, sha-256 or sha-384 and dh-group group19 or group20 in the IKE proposal, and aes-256-gcm without an
+    authentication-algorithm in the IPsec proposal. Change the other end at the same time, or the tunnel goes down.
+  links: [ike-encryption, changed-25-4]
+  added: '2026.12.29.1'
+  script: vpn_weak

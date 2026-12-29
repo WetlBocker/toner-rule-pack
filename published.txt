@@ -98,6 +98,8 @@ jn ntp auth | NTP not authenticated
 jn lo0 filter | No filter on lo0
 jn policy any | Policy permitting everything from untrust
 jn untrust services | Untrust zone allows all services in
+jn rest http | REST API over HTTP
+jn vpn weak | VPN proposal with weak algorithms
 ar telnet | Telnet on
 ar http api | eAPI over plain HTTP
 ar nopassword | User without a password

@@ -1,6 +1,11 @@
 # Junos: every active statement as the words from the root, groups merged in. has("system", "services", "ssh") asks for a statement or block,
 # names("snmp", "community") gives the words that come next, under(...) all the rest of each path.
 BUILT_IN = ["super-user", "superuser", "operator", "read-only"]
+WEAK = {                                    # what Junos 25.4 names as deprecated
+    "encryption-algorithm": ["des-cbc", "3des-cbc"],
+    "authentication-algorithm": ["md5", "sha1", "hmac-md5-96", "hmac-sha1-96"],
+    "dh-group": ["group1", "group2", "group5"],
+}
 OUTSIDE = r"(?i)untrust|outside|internet|external|^wan$"        # a zone's name is all a configuration says about where it faces
 
 
@@ -19,6 +24,15 @@ def telnet_http():
 
 def services():
     return delete_services([s for s in ("ftp", "finger", "rlogin", "rsh", "xnm-clear-text") if has("system", "services", s)])
+
+
+def rest_http():
+    if not has("system", "services", "rest", "http"):
+        return None
+    listens = [a for words in under("system", "services", "rest", "http", "addresses") for a in words]
+    if listens and all([a.startswith("127.") for a in listens]):        # only the device itself can reach it
+        return None
+    return "rest http: delete system services rest http"
 
 
 def idle_timeout():
@@ -67,8 +81,9 @@ def snmp_v2c():
 
 
 def ntp_auth():
-    if not has("system", "ntp", "server"):
-        return None
+    servers = under("system", "ntp", "server")
+    if all([any([s[0] == n and "nts" in s[1:] for s in servers]) for n in names("system", "ntp", "server")]):
+        return None                             # no server, or each one signs its answers with Network Time Security
     missing = [k for k in ("authentication-key", "trusted-key") if not has("system", "ntp", k)]
     return " and ".join(missing) + " not set: set system ntp authentication-key and trusted-key" if missing else None
 
@@ -117,9 +132,24 @@ def zone_services():
     if not is_srx():
         return na(NOT_HERE)
     bad = []
-    every = ["host-inbound-traffic", "system-services", "all"]
     for z in names("security", "zones", "security-zone"):
         zone = ["security", "zones", "security-zone", z]
-        if search(OUTSIDE, z) and (has(*(zone + every)) or any([has(*(zone + ["interfaces", i] + every)) for i in names(*(zone + ["interfaces"]))])):
-            bad.append("security-zone %s: host-inbound-traffic system-services all: list only the services needed" % z)
+        if not search(OUTSIDE, z):
+            continue
+        places = [zone] + [zone + ["interfaces", i] for i in names(*(zone + ["interfaces"]))]
+        for every in ("all", "any-service"):    # any-service is all, and every other port too
+            if any([has(*(p + ["host-inbound-traffic", "system-services", every])) for p in places]):
+                bad.append("security-zone %s: host-inbound-traffic system-services %s: list only the services needed" % (z, every))
     return joined(bad)
+
+
+def vpn_weak():
+    # proposals written out in the configuration; what a predefined proposal-set holds is not in it
+    bad, seen = [], False
+    for kind, title in (("ike", "IKE"), ("ipsec", "IPsec")):
+        for n in names("security", kind, "proposal"):
+            seen = True
+            weak = ["%s %s" % (p[0], p[1]) for p in under("security", kind, "proposal", n) if len(p) > 1 and p[1] in WEAK.get(p[0], [])]
+            if weak:
+                bad.append("%s proposal %s: %s" % (title, n, ", ".join(weak)))
+    return joined(bad) if seen else na(NOT_HERE)
