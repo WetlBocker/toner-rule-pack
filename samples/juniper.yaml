@@ -687,6 +687,28 @@
     }
 
 - rule: jn vpn weak
+  answer: WARN
+  finding: 'IKE policy branch: proposal-set standard; IPsec policy branch: perfect-forward-secrecy keys group2'
+  config: |-
+    version 23.4R2;
+    security {
+        ike {
+            policy branch {
+                mode main;
+                proposal-set standard;
+            }
+        }
+        ipsec {
+            policy branch {
+                perfect-forward-secrecy {
+                    keys group2;
+                }
+                proposals hq;
+            }
+        }
+    }
+
+- rule: jn vpn weak
   answer: N/A
   finding: 'Does not apply to this platform.'
   config: |-

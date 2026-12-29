@@ -53,9 +53,9 @@ sources:                    # the vendor's own pages, named by the rules below. 
   ike-encryption:
     title: 'Junos OS: encryption-algorithm (Security IKE)'
     url: https://networkingdocs.hpe.com/documentation/us/en/software/junos/cli-reference/topics/ref/statement/encryption-algorithm-edit-security-ike.html
-  changed-25-4:
-    title: 'Junos OS 25.4R1 for SRX: What''s Changed'
-    url: https://networkingdocs.hpe.com/documentation/us/en/software/junos/release-notes/25.4/junos-release-notes-25.4r1/topics/what-changed/srx-what-change-cover.html
+  changed-26-2:
+    title: 'Junos OS 26.2R1: What''s Changed'
+    url: https://networkingdocs.hpe.com/documentation/rne/us/en/release-notes/Junos%20OS/26.2R1/What%27s%20Changed%20in%2026.2R1
 
 rules:
 - id: jn telnet http
@@ -227,12 +227,15 @@ rules:
   script: rest_http
 
 - id: jn vpn weak
-  name: 'VPN proposal with weak algorithms'
+  name: 'VPN with weak algorithms'
   severity: WARN
-  why: 'DES, 3DES, MD5, SHA-1 and the Diffie-Hellman groups 1, 2 and 5 are outdated, and Junos has deprecated them for VPNs.'
+  why: >-
+    DES, 3DES, MD5, SHA-1 and the Diffie-Hellman groups 1, 2 and 5 are outdated. Junos 26.2 no longer takes them, nor the proposal sets basic,
+    compatible and standard, so such a tunnel is also in the way of an update.
   fix: >-
     Use aes-256-cbc or aes-256-gcm, sha-256 or sha-384 and dh-group group19 or group20 in the IKE proposal, and aes-256-gcm without an
-    authentication-algorithm in the IPsec proposal. Change the other end at the same time, or the tunnel goes down.
-  links: [ike-encryption, changed-25-4]
+    authentication-algorithm in the IPsec proposal. Name your own proposals in the policies in place of a proposal-set, with
+    perfect-forward-secrecy keys group19 or group20. Change the other end at the same time, or the tunnel goes down.
+  links: [changed-26-2, ike-encryption]
   added: '2026.12.29.1'
   script: vpn_weak

@@ -1,10 +1,12 @@
 # Junos: every active statement as the words from the root, groups merged in. has("system", "services", "ssh") asks for a statement or block,
 # names("snmp", "community") gives the words that come next, under(...) all the rest of each path.
 BUILT_IN = ["super-user", "superuser", "operator", "read-only"]
-WEAK = {                                    # what Junos 25.4 names as deprecated
+WEAK = {                                    # what Junos 26.2 no longer takes in a VPN
     "encryption-algorithm": ["des-cbc", "3des-cbc"],
-    "authentication-algorithm": ["md5", "sha1", "hmac-md5-96", "hmac-sha1-96"],
+    "authentication-algorithm": ["md5", "sha1", "hmac-md5-96", "hmac-sha1-96", "hmac-sha-256-96"],
     "dh-group": ["group1", "group2", "group5"],
+    "perfect-forward-secrecy": ["group1", "group2", "group5"],
+    "proposal-set": ["basic", "compatible", "standard"],
 }
 OUTSIDE = r"(?i)untrust|outside|internet|external|^wan$"        # a zone's name is all a configuration says about where it faces
 
@@ -144,12 +146,12 @@ def zone_services():
 
 
 def vpn_weak():
-    # proposals written out in the configuration; what a predefined proposal-set holds is not in it
     bad, seen = [], False
     for kind, title in (("ike", "IKE"), ("ipsec", "IPsec")):
-        for n in names("security", kind, "proposal"):
-            seen = True
-            weak = ["%s %s" % (p[0], p[1]) for p in under("security", kind, "proposal", n) if len(p) > 1 and p[1] in WEAK.get(p[0], [])]
-            if weak:
-                bad.append("%s proposal %s: %s" % (title, n, ", ".join(weak)))
+        for part in ("proposal", "policy"):
+            for n in names("security", kind, part):
+                seen = True
+                weak = [" ".join(p) for p in under("security", kind, part, n) if p[-1] in WEAK.get(p[0], [])]
+                if weak:
+                    bad.append("%s %s %s: %s" % (title, part, n, ", ".join(weak)))
     return joined(bad) if seen else na(NOT_HERE)
