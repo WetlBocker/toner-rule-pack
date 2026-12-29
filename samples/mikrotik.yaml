@@ -296,6 +296,16 @@
     /snmp community
     set [ find default=yes ] addresses=10.0.0.0/8 authentication-protocol=SHA1 name=<masked> security=authorized
 
+- rule: mt snmp public
+  answer: FAIL
+  finding: 'community public: name is public or private: rename the community and set write-access=no under /snmp community'
+  config: |-
+    /snmp
+    set enabled=yes
+    /snmp community
+    add name=ops write-access=no
+    set [ find name=ops ] name=k3Jx9
+
 - rule: mt snmp addresses
   platform: mikrotik_routeros
   answer: WARN

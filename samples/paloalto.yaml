@@ -41,6 +41,18 @@
      </deviceconfig></entry></devices>
     </config>
 
+- rule: pa telnet http
+  answer: OK
+  config: |-
+    <config version="10.1.0">
+     <devices><entry name="localhost.localdomain"><deviceconfig><system>
+      <service><disable-telnet>yes</disable-telnet><disable-http>yes</disable-http></service>
+      <permitted-ip><entry name="10.0.0.0/24"/></permitted-ip>
+     </system></deviceconfig>
+     <network><profiles><interface-management-profile><entry name="ping-only"><ping>yes</ping></entry></interface-management-profile></profiles></network>
+     </entry></devices>
+    </config>
+
 - rule: pa rule any
   answer: FAIL
   finding: 'rule r: any to any, allow'
@@ -336,6 +348,18 @@
         <secondary-ntp-server><ntp-server-address>10.0.0.7</ntp-server-address><authentication-type><autokey/></authentication-type></secondary-ntp-server></ntp-servers>
        <snmp-setting><access-setting><version><v3/></version></access-setting></snmp-setting></system>
      </deviceconfig></entry></devices>
+    </config>
+
+- rule: pa permitted ip
+  answer: OK
+  config: |-
+    <config version="10.1.0">
+     <devices><entry name="localhost.localdomain"><deviceconfig><system>
+      <service><disable-telnet>yes</disable-telnet><disable-http>yes</disable-http></service>
+      <permitted-ip><entry name="10.0.0.0/24"/></permitted-ip>
+     </system></deviceconfig>
+     <network><profiles><interface-management-profile><entry name="ping-only"><ping>yes</ping></entry></interface-management-profile></profiles></network>
+     </entry></devices>
     </config>
 
 - rule: pa default admin
