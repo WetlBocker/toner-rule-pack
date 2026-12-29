@@ -7,7 +7,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-concurrency: release
+concurrency:                                      # one that waits for approval gives way to a newer merge: with the same version it would otherwise
+  group: release                                  # publish without what came after it, and the newer one would find its version taken
+  cancel-in-progress: true
 jobs:
   check:
     uses: ./.github/workflows/check.yml
