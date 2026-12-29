@@ -1,0 +1,4 @@
+# What the files here make together.
+version: '2026.12.29'       # the day; '2026.12.29.1' for a second one that day. Every release needs a higher one.
+level: 1                    # what the scripts need from Toner (rulerun.LEVEL there). See docs/functions.md.
+vendors: [cisco, fortinet, paloalto, juniper, arista, aruba, mikrotik, windows]     # the files, in the order Toner shows them

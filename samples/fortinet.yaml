@@ -1,0 +1,797 @@
+# FortiGate: what each rule answers for a configuration. Every rule has one that breaks it and one that keeps it; see docs/rules.md.
+
+- rule: fg wan admin
+  answer: FAIL
+  finding: 'port1: set allowaccess ping https ssh'
+  config: |-
+    #config-version=FGT60F-7.4.5-FW-build2702-240905:opmode=0:vdom=1:user=admin
+    config system interface
+     edit "port1"
+      set ip 9.9.9.2 255.255.255.0
+      set allowaccess ping https ssh
+     next
+    end
+
+- rule: fg wan admin
+  answer: FAIL
+  finding: 'port1: set allowaccess ping https ssh'
+  config: |-
+    #config-version=FGT60F-7.4.5-FW-build2702-240905:opmode=0:vdom=1:user=admin
+    config system interface
+     edit "port1"
+      set allowaccess ping https ssh
+     next
+    end
+    config router static
+     edit 1
+      set gateway 9.9.9.1
+      set device "port1"
+     next
+    end
+
+- rule: fg wan admin
+  answer: FAIL
+  finding: 'wan1: set allowaccess ping https ssh http'
+  config: |-
+    #config-version=FGT60F-7.2.5-FW-build1517-230208:opmode=0:vdom=0:user=admin
+    config system interface
+        edit "wan1"
+            set allowaccess ping https ssh http
+        next
+    end
+
+- rule: fg wan admin
+  answer: OK
+  config: |-
+    #config-version=FGT60F-7.4.5-FW-build2702-240905:opmode=0:vdom=1:user=admin
+    config system interface
+     edit "port1"
+     next
+    end
+    config router static
+     edit 1
+     next
+    end
+
+- rule: fg telnet http
+  answer: FAIL
+  finding: 'wan1: set allowaccess ping https ssh http; internal: set allowaccess ping https ssh telnet; set admin-telnet enable'
+  config: |-
+    #config-version=FGT60F-7.2.5-FW-build1517-230208:opmode=0:vdom=0:user=admin
+    config system global
+        set admin-telnet enable
+    end
+    config system interface
+        edit "wan1"
+            set allowaccess ping https ssh http
+        next
+        edit "internal"
+            set allowaccess ping https ssh telnet
+        next
+    end
+
+- rule: fg telnet http
+  answer: OK
+  config: |-
+    #config-version=FGT60F-7.4.5-FW-build2702-240905:opmode=0:vdom=1:user=admin
+    config system interface
+     edit "port1"
+     next
+    end
+
+- rule: fg policy any
+  answer: FAIL
+  finding: 'policy 1 allow-all: accept all from wan1'
+  config: |-
+    #config-version=FGT60F-7.2.5-FW-build1517-230208:opmode=0:vdom=0:user=admin
+    config system interface
+        edit "wan1"
+        next
+    end
+    config firewall policy
+        edit 1
+            set name "allow-all"
+            set srcintf "wan1"
+            set action accept
+            set srcaddr "all"
+            set dstaddr "all"
+            set service "ALL"
+        next
+    end
+
+- rule: fg policy any
+  answer: FAIL
+  finding: 'policy 1: accept all from outside'
+  config: |-
+    #config-version=FGT60F-7.4.5-FW-build2702-240905:opmode=0:vdom=1:user=admin
+    config system interface
+     edit "wan1"
+     next
+    end
+    config system zone
+     edit "outside"
+      set interface "wan1" "wan2"
+     next
+    end
+    config firewall policy
+     edit 1
+      set srcintf "outside"
+      set action accept
+      set srcaddr "all"
+      set dstaddr "all"
+      set service "ALL"
+     next
+    end
+
+- rule: fg policy any
+  answer: FAIL
+  finding: 'policy 1: accept all from virtual-wan-link'
+  config: |-
+    #config-version=FGT60F-7.4.5-FW-build2702-240905:opmode=0:vdom=1:user=admin
+    config system sdwan
+     config members
+      edit 1
+       set interface "port1"
+      next
+     end
+    end
+    config firewall policy
+     edit 1
+      set srcintf "virtual-wan-link"
+      set action accept
+      set srcaddr "all"
+      set dstaddr "all"
+      set service "ALL"
+     next
+    end
+
+- rule: fg policy any
+  answer: FAIL
+  finding: 'policy 1: accept all from wan1'
+  config: |-
+    #config-version=FGT60F-7.4.5-FW-build2702-240905:opmode=0:vdom=1:user=admin
+    config global
+    config system interface
+     edit "wan1"
+     next
+    end
+    end
+    config vdom
+    edit root
+    config firewall policy
+     edit 1
+      set srcintf "wan1"
+      set action accept
+      set srcaddr "all"
+      set dstaddr "all"
+      set service "ALL"
+     next
+    end
+    end
+
+- rule: fg policy any
+  answer: OK
+  config: |-
+    #config-version=FGT60F-7.4.5-FW-build2702-240905:opmode=0:vdom=1:user=admin
+    config system sdwan
+     config members
+      edit 1
+      next
+     end
+    end
+    config vpn ipsec phase1-interface
+     edit "hub-vpn"
+     next
+    end
+    config system interface
+     edit "port1"
+     next
+    end
+    config firewall policy
+     edit 1
+     next
+    end
+
+- rule: fg trusthost
+  answer: WARN
+  finding: '1 of 1 admins without trusted hosts: ops'
+  config: |-
+    #config-version=FGT60F-7.4.5-FW-build2702-240905:opmode=0:vdom=1:user=admin
+    config system admin
+     edit "ops"
+     next
+    end
+
+- rule: fg trusthost
+  answer: WARN
+  finding: '1 of 2 admins without trusted hosts: admin'
+  config: |-
+    #config-version=FGT60F-7.2.5-FW-build1517-230208:opmode=0:vdom=0:user=admin
+    config system admin
+        edit "admin"
+        next
+        edit "ops"
+            set trusthost1 10.0.0.0 255.255.255.0
+        next
+    end
+
+- rule: fg trusthost
+  answer: WARN
+  finding: '4 of 4 admins without trusted hosts: a, b, c, r'
+  config: |-
+    #config-version=FGT60F-7.4.5-FW-build2702-240905:opmode=0:vdom=1:user=admin
+    config system admin
+     edit "a"
+     next
+     edit "b"
+     next
+     edit "c"
+     next
+     edit "r"
+     next
+    end
+
+- rule: fg trusthost
+  answer: WARN
+  finding: '4 of 4 admins without trusted hosts: a, b, r2, r'
+  config: |-
+    #config-version=FGT60F-7.4.5-FW-build2702-240905:opmode=0:vdom=1:user=admin
+    config system admin
+     edit "a"
+     next
+     edit "b"
+     next
+     edit "r2"
+     next
+     edit "r"
+     next
+    end
+
+- rule: fg trusthost
+  answer: OK
+  config: |-
+    #config-version=FGT60F-7.4.5-FW-build2702-240905:opmode=0:vdom=1:user=admin
+    config system admin
+     edit "ops"
+      set trusthost1 10.0.0.0 255.255.255.0
+     next
+    end
+
+- rule: fg default admin
+  answer: WARN
+  finding: 'account "admin" exists'
+  config: |-
+    #config-version=FGT60F-7.2.5-FW-build1517-230208:opmode=0:vdom=0:user=admin
+    config system admin
+        edit "admin"
+        next
+    end
+
+- rule: fg default admin
+  answer: OK
+  config: |-
+    #config-version=FGT60F-7.4.5-FW-build2702-240905:opmode=0:vdom=1:user=admin
+    config system admin
+     edit "ops"
+     next
+    end
+
+- rule: fg idle timeout
+  answer: WARN
+  finding: 'set admintimeout 30'
+  config: |-
+    #config-version=FGT60F-7.2.5-FW-build1517-230208:opmode=0:vdom=0:user=admin
+    config system global
+        set admintimeout 30
+    end
+
+- rule: fg idle timeout
+  answer: OK
+  config: |-
+    #config-version=FGT60F-7.4.5-FW-build2702-240905:opmode=0:vdom=1:user=admin
+    config system global
+        set admintimeout 10
+    end
+
+- rule: fg weak tls
+  answer: WARN
+  finding: 'set strong-crypto disable; ssl-static-key-ciphers is not disabled (enable is the default)'
+  config: |-
+    #config-version=FGT60F-7.2.5-FW-build1517-230208:opmode=0:vdom=0:user=admin
+    config system global
+        set strong-crypto disable
+    end
+
+- rule: fg weak tls
+  answer: WARN
+  finding: 'ssl-static-key-ciphers is not disabled (enable is the default)'
+  config: |-
+    #config-version=FGT60F-7.4.5-FW-build2702-240905:opmode=0:vdom=1:user=admin
+
+- rule: fg weak tls
+  answer: OK
+  config: |-
+    #config-version=FGT60F-7.2.5-FW-build1517-230208:opmode=0:vdom=0:user=admin
+    config system global
+        set ssl-static-key-ciphers disable
+    end
+
+- rule: fg snmp v2c
+  answer: WARN
+  finding: '2 SNMP v1/v2c communities enabled; 1 SNMPv3 user'
+  config: |-
+    #config-version=FGT60F-7.2.5-FW-build1517-230208:opmode=0:vdom=0:user=admin
+    config system snmp user
+        edit "mon"
+        next
+    end
+    config system snmp community
+        edit 1
+        next
+        edit 2
+        next
+    end
+
+- rule: fg snmp v2c
+  answer: OK
+  config: |-
+    #config-version=FGT60F-7.2.5-FW-build1517-230208:opmode=0:vdom=0:user=admin
+    config system snmp community
+        edit 1
+            set status disable
+        next
+    end
+    config system snmp user
+        edit "mon"
+        next
+    end
+
+- rule: fg syslog
+  answer: WARN
+  finding: 'config log syslogd setting: status is not enable'
+  config: |-
+    #config-version=FGT60F-7.4.5-FW-build2702-240905:opmode=0:vdom=1:user=admin
+
+- rule: fg syslog
+  answer: WARN
+  finding: 'set enc-algorithm disable'
+  config: |-
+    #config-version=FGT60F-7.2.5-FW-build1517-230208:opmode=0:vdom=0:user=admin
+    config log syslogd setting
+        set status enable
+        set mode reliable
+        set enc-algorithm disable
+    end
+
+- rule: fg syslog
+  answer: WARN
+  finding: 'set mode reliable, enc-algorithm is disable (the default)'
+  config: |-
+    #config-version=FGT60F-7.4.5-FW-build2702-240905:opmode=0:vdom=1:user=admin
+    config log syslogd setting
+     set status enable
+     set mode reliable
+    end
+
+- rule: fg syslog
+  answer: WARN
+  finding: 'set mode udp (unencrypted)'
+  config: |-
+    #config-version=FGT60F-7.4.5-FW-build2702-240905:opmode=0:vdom=1:user=admin
+    config log syslogd setting
+     set status enable
+    end
+
+- rule: fg syslog
+  answer: OK
+  config: |-
+    #config-version=FGT60F-7.4.5-FW-build2702-240905:opmode=0:vdom=1:user=admin
+    config log fortianalyzer setting
+     set status enable
+    end
+
+- rule: fg syslog
+  answer: OK
+  config: |-
+    #config-version=FGT60F-7.4.5-FW-build2702-240905:opmode=0:vdom=1:user=admin
+    config log syslogd setting
+     set status enable
+     set mode reliable
+     set enc-algorithm high
+    end
+
+- rule: fg ntp
+  answer: WARN
+  finding: 'ntpsync is not enabled (disable is the default)'
+  config: |-
+    #config-version=FGT60F-7.4.5-FW-build2702-240905:opmode=0:vdom=1:user=admin
+
+- rule: fg ntp
+  answer: WARN
+  finding: 'set ntpsync disable'
+  config: |-
+    #config-version=FGT60F-7.2.5-FW-build1517-230208:opmode=0:vdom=0:user=admin
+    config system ntp
+        set ntpsync disable
+    end
+
+- rule: fg ntp
+  answer: OK
+  config: |-
+    #config-version=FGT60F-7.4.5-FW-build2702-240905:opmode=0:vdom=1:user=admin
+    config system ntp
+     set ntpsync enable
+    end
+
+- rule: fg password policy
+  answer: WARN
+  finding: 'config system password-policy: status is not enable'
+  config: |-
+    #config-version=FGT60F-7.4.5-FW-build2702-240905:opmode=0:vdom=1:user=admin
+
+- rule: fg password policy
+  answer: OK
+  config: |-
+    #config-version=FGT60F-7.2.5-FW-build1517-230208:opmode=0:vdom=0:user=admin
+    config system password-policy
+        set status enable
+    end
+
+- rule: fg private data
+  answer: WARN
+  finding: 'set private-data-encryption enable is not set'
+  config: |-
+    #config-version=FGT60F-7.4.5-FW-build2702-240905:opmode=0:vdom=1:user=admin
+
+- rule: fg private data
+  answer: OK
+  config: |-
+    #config-version=FGT60F-7.2.5-FW-build1517-230208:opmode=0:vdom=0:user=admin
+    config system global
+        set private-data-encryption enable
+    end
+
+- rule: fg auto install
+  answer: WARN
+  finding: 'auto-install-config and auto-install-image not set to disable'
+  config: |-
+    #config-version=FGT60F-7.4.5-FW-build2702-240905:opmode=0:vdom=1:user=admin
+
+- rule: fg auto install
+  answer: OK
+  config: |-
+    #config-version=FGT60F-7.2.5-FW-build1517-230208:opmode=0:vdom=0:user=admin
+    config system auto-install
+        set auto-install-config disable
+        set auto-install-image disable
+    end
+
+- rule: fg dos
+  answer: WARN
+  finding: 'no DoS policy'
+  config: |-
+    #config-version=FGT60F-7.4.5-FW-build2702-240905:opmode=0:vdom=1:user=admin
+
+- rule: fg dos
+  answer: OK
+  config: |-
+    #config-version=FGT60F-7.2.5-FW-build1517-230208:opmode=0:vdom=0:user=admin
+    config firewall DoS-policy
+        edit 1
+        next
+    end
+
+- rule: fg lockout
+  answer: WARN
+  finding: 'admin-lockout-threshold 3, admin-lockout-duration 60: set them to 3 and 900 under config system global'
+  config: |-
+    #config-version=FGT60F-7.4.5-FW-build2702-240905:opmode=0:vdom=1:user=admin
+
+- rule: fg lockout
+  answer: OK
+  config: |-
+    #config-version=FGT60F-7.2.5-FW-build1517-230208:opmode=0:vdom=0:user=admin
+    config system global
+        set admin-lockout-duration 900
+    end
+
+- rule: fg password length
+  answer: WARN
+  finding: 'minimum-length 8: set minimum-length 15 under config system password-policy'
+  config: |-
+    #config-version=FGT60F-7.4.5-FW-build2702-240905:opmode=0:vdom=1:user=admin
+
+- rule: fg password length
+  answer: OK
+  config: |-
+    #config-version=FGT60F-7.2.5-FW-build1517-230208:opmode=0:vdom=0:user=admin
+    config system password-policy
+        set minimum-length 15
+    end
+
+- rule: fg password complexity
+  answer: WARN
+  finding: 'min-number 0: set min-upper-case-letter, min-lower-case-letter, min-number and min-non-alphanumeric to 1 under config system password-policy'
+  config: |-
+    #config-version=FGT60F-7.2.5-FW-build1517-230208:opmode=0:vdom=0:user=admin
+    config system password-policy
+        set min-upper-case-letter 1
+        set min-lower-case-letter 1
+        set min-non-alphanumeric 1
+    end
+
+- rule: fg password complexity
+  answer: WARN
+  finding: 'min-upper-case-letter, min-lower-case-letter, min-number, min-non-alphanumeric 0: set min-upper-case-letter, min-lower-case-letter, min-number and min-non-alphanumeric to 1 under config system password-policy'
+  config: |-
+    #config-version=FGT60F-7.4.5-FW-build2702-240905:opmode=0:vdom=1:user=admin
+
+- rule: fg password complexity
+  answer: OK
+  config: |-
+    #config-version=FGT60F-7.2.5-FW-build1517-230208:opmode=0:vdom=0:user=admin
+    config system password-policy
+        set min-upper-case-letter 1
+        set min-lower-case-letter 1
+        set min-number 1
+        set min-non-alphanumeric 1
+    end
+
+- rule: fg banner
+  answer: WARN
+  finding: 'pre-login-banner is not enabled: set pre-login-banner enable under config system global'
+  config: |-
+    #config-version=FGT60F-7.4.5-FW-build2702-240905:opmode=0:vdom=1:user=admin
+
+- rule: fg banner
+  answer: OK
+  config: |-
+    #config-version=FGT60F-7.2.5-FW-build1517-230208:opmode=0:vdom=0:user=admin
+    config system global
+        set pre-login-banner enable
+    end
+
+- rule: fg snmp public
+  answer: FAIL
+  finding: 'community public: rename it under config system snmp community'
+  config: |-
+    #config-version=FGT60F-7.2.5-FW-build1517-230208:opmode=0:vdom=0:user=admin
+    config system snmp community
+        edit 2
+            set name "public"
+        next
+    end
+
+- rule: fg snmp public
+  answer: OK
+  config: |-
+    #config-version=FGT60F-7.2.5-FW-build1517-230208:opmode=0:vdom=0:user=admin
+    config system snmp community
+        edit 1
+        next
+    end
+
+- rule: fg snmp public
+  answer: N/A
+  finding: 'the community name, the stored backup masks it (Settings > Config backups)'
+  config: |-
+    #config-version=FGT60F-7.2.5-FW-build1517-230208:opmode=0:vdom=0:user=admin
+    config system snmp community
+        edit 2
+            set name <masked>
+        next
+    end
+
+- rule: fg snmp v3
+  answer: WARN
+  finding: 'user mon: security-level no-auth-no-priv: set security-level auth-priv under config system snmp user'
+  config: |-
+    #config-version=FGT60F-7.2.5-FW-build1517-230208:opmode=0:vdom=0:user=admin
+    config system snmp user
+        edit "mon"
+        next
+    end
+
+- rule: fg snmp v3
+  answer: OK
+  config: |-
+    #config-version=FGT60F-7.2.5-FW-build1517-230208:opmode=0:vdom=0:user=admin
+    config system snmp user
+        edit "mon"
+            set security-level auth-priv
+        next
+    end
+
+- rule: fg ntp auth
+  answer: WARN
+  finding: '1 of 1 NTP servers without authentication: set authentication enable under config ntpserver'
+  config: |-
+    #config-version=FGT60F-7.2.5-FW-build1517-230208:opmode=0:vdom=0:user=admin
+    config system ntp
+        set type custom
+        config ntpserver
+            edit 1
+            next
+        end
+    end
+
+- rule: fg ntp auth
+  answer: OK
+  config: |-
+    #config-version=FGT60F-7.2.5-FW-build1517-230208:opmode=0:vdom=0:user=admin
+    config system ntp
+        set type custom
+        config ntpserver
+            edit 1
+                set authentication enable
+            next
+        end
+    end
+
+- rule: fg ntp servers
+  answer: WARN
+  finding: 'one NTP server: add a second under config system ntp, config ntpserver'
+  config: |-
+    #config-version=FGT60F-7.2.5-FW-build1517-230208:opmode=0:vdom=0:user=admin
+    config system ntp
+        set type custom
+        config ntpserver
+            edit 1
+            next
+        end
+    end
+
+- rule: fg ntp servers
+  answer: OK
+  config: |-
+    #config-version=FGT60F-7.2.5-FW-build1517-230208:opmode=0:vdom=0:user=admin
+    config system ntp
+        set type custom
+        config ntpserver
+            edit 1
+            next
+            edit 2
+            next
+        end
+    end
+
+- rule: fg event log
+  answer: WARN
+  finding: 'event disable: set event, system and user enable under config log eventfilter'
+  config: |-
+    #config-version=FGT60F-7.4.5-FW-build2702-240905:opmode=0:vdom=1:user=admin
+    config vdom
+    edit a
+    config log eventfilter
+     set event disable
+    end
+    end
+
+- rule: fg event log
+  answer: WARN
+  finding: 'event, user disable: set event, system and user enable under config log eventfilter'
+  config: |-
+    #config-version=FGT60F-7.2.5-FW-build1517-230208:opmode=0:vdom=0:user=admin
+    config log eventfilter
+        set event disable
+        set user disable
+    end
+
+- rule: fg event log
+  answer: OK
+  config: |-
+    #config-version=FGT60F-7.4.5-FW-build2702-240905:opmode=0:vdom=1:user=admin
+    config vdom
+    edit b
+    config log eventfilter
+    end
+    end
+
+- rule: fg tls version
+  answer: WARN
+  finding: 'admin-https-ssl-versions tlsv1-1 tlsv1-2: set admin-https-ssl-versions tlsv1-2 tlsv1-3 under config system global'
+  config: |-
+    #config-version=FGT60F-7.2.5-FW-build1517-230208:opmode=0:vdom=0:user=admin
+    config system global
+        set admin-https-ssl-versions tlsv1-1 tlsv1-2
+    end
+
+- rule: fg tls version
+  answer: OK
+  config: |-
+    #config-version=FGT60F-7.2.5-FW-build1517-230208:opmode=0:vdom=0:user=admin
+    config system global
+        set admin-https-ssl-versions tlsv1-2 tlsv1-3
+    end
+
+- rule: fg ldap
+  answer: WARN
+  finding: 'corp: set secure ldaps under config user ldap'
+  config: |-
+    #config-version=FGT60F-7.2.5-FW-build1517-230208:opmode=0:vdom=0:user=admin
+    config user ldap
+        edit "corp"
+        next
+    end
+
+- rule: fg ldap
+  answer: OK
+  config: |-
+    #config-version=FGT60F-7.2.5-FW-build1517-230208:opmode=0:vdom=0:user=admin
+    config user ldap
+        edit "corp"
+            set secure ldaps
+        next
+    end
+
+- rule: fg ssl vpn
+  answer: WARN
+  finding: 'SSL VPN is on for wan1 from any address: limit source-address under config vpn ssl settings, or turn it off'
+  config: |-
+    #config-version=FGT60F-7.2.5-FW-build1517-230208:opmode=0:vdom=0:user=admin
+    config vpn ssl settings
+        set source-interface "wan1"
+    end
+
+- rule: fg ssl vpn
+  answer: WARN
+  finding: 'SSL VPN is on for wan1, wan2 from any address: limit source-address under config vpn ssl settings, or turn it off'
+  config: |-
+    #config-version=FGT60F-7.4.5-FW-build2702-240905:opmode=0:vdom=1:user=admin
+    config vpn ssl settings
+     set source-interface "wan1" "wan2"
+    end
+
+- rule: fg ssl vpn
+  answer: OK
+  config: |-
+    #config-version=FGT60F-7.4.5-FW-build2702-240905:opmode=0:vdom=1:user=admin
+    config vpn ssl settings
+    end
+
+- rule: fg two factor
+  answer: WARN
+  finding: '1 of 1 admins without two-factor: ops: set two-factor under config system admin'
+  config: |-
+    #config-version=FGT60F-7.4.5-FW-build2702-240905:opmode=0:vdom=1:user=admin
+    config system admin
+     edit "ops"
+     next
+    end
+
+- rule: fg two factor
+  answer: WARN
+  finding: '2 of 2 admins without two-factor: admin, ops: set two-factor under config system admin'
+  config: |-
+    #config-version=FGT60F-7.2.5-FW-build1517-230208:opmode=0:vdom=0:user=admin
+    config system admin
+        edit "admin"
+        next
+        edit "ops"
+        next
+    end
+
+- rule: fg two factor
+  answer: WARN
+  finding: '2 of 3 admins without two-factor: a, c: set two-factor under config system admin'
+  config: |-
+    #config-version=FGT60F-7.4.5-FW-build2702-240905:opmode=0:vdom=1:user=admin
+    config system admin
+     edit "a"
+     next
+     edit "b"
+      set two-factor fortitoken
+     next
+     edit "c"
+     next
+    end
+
+- rule: fg two factor
+  answer: OK
+  config: |-
+    #config-version=FGT60F-7.4.5-FW-build2702-240905:opmode=0:vdom=1:user=admin
+    config system admin
+     edit "a"
+      set two-factor email
+     next
+    end

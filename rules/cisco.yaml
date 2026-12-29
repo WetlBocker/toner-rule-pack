@@ -1,0 +1,363 @@
+# Cisco (IOS, IOS XE, NX-OS, ASA). See docs/rules.md for what each line means.
+vendor: cisco
+name: 'Cisco (IOS, IOS XE, NX-OS, ASA)'
+config: 'Cisco'
+format: cisco
+
+sources:                    # the vendor's own pages, named by the rules below
+  iosxe-hardening:
+    title: 'Cisco IOS XE Software Hardening Guide'
+    url: https://sec.cloudapps.cisco.com/security/center/resources/IOS_XE_hardening
+  ios-hardening:
+    title: 'Cisco Guide to Harden Cisco IOS Devices'
+    url: https://www.cisco.com/c/en/us/support/docs/ip/access-lists/13608-21.pdf
+  nxos-hardening:
+    title: 'Cisco Guide to Securing NX-OS Software Devices'
+    url: https://sec.cloudapps.cisco.com/security/center/resources/securing_nx_os.html
+  asa-hardening:
+    title: 'Cisco Firewall Best Practices Guide'
+    url: https://sec.cloudapps.cisco.com/security/center/resources/firewall_best_practices
+  smart-install:
+    title: 'Cisco Smart Install security advisory'
+    url: https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-20180409-smi
+  dhcp-snooping:
+    title: 'Catalyst 9300: Configuring DHCP'
+    url: https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-12/configuration_guide/ip/b_1712_ip_9300_cg/configuring_dhcp.html
+  arp-inspection:
+    title: 'Catalyst 9300: Configuring Dynamic ARP Inspection'
+    url: https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-17/configuration_guide/sec/b_1717_sec_9300_cg/configuring_dynamic_arp_inspection.html
+  nxos-arp-inspection:
+    title: 'Nexus 9000: Configuring Dynamic ARP Inspection'
+    url: https://www.cisco.com/c/en/us/td/docs/dcn/nx-os/nexus9000/102x/configuration/Security/cisco-nexus-9000-nx-os-security-configuration-guide-102x/m-configuring-dai.html
+  bpdu-guard:
+    title: 'Catalyst 9300: Configuring Optional Spanning-Tree Features'
+    url: https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-16/configuration_guide/lyr2/b_1716_lyr2_9300_cg/configuring_optional_spanning_tree_features.html
+  vtp:
+    title: 'Catalyst 9300: Configuring VTP'
+    url: https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-3/configuration_guide/vlan/b_173_vlan_9300_cg/configuring_vtp.html
+  vlan-trunks:
+    title: 'Catalyst 9300: Configuring VLAN Trunks'
+    url: https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-16/configuration_guide/vlan/b_1716_vlan_9300_cg/configuring_vlan_trunks.html
+
+rules:
+- id: telnet
+  name: 'Telnet allowed on VTY lines'
+  severity: FAIL
+  why: 'Telnet sends the user name, the password and everything typed in clear text, so anyone on the path can read them.'
+  fix: 'IOS and IOS XE: transport input ssh under every line vty. NX-OS: no feature telnet. ASA: remove the telnet lines (clear configure telnet).'
+  links: [iosxe-hardening, nxos-hardening, asa-hardening]
+  plain:
+    problem: 'Device sign-ins sent unencrypted'
+    meaning: 'Someone on the network can read the password.'
+  script: telnet
+
+- id: http
+  name: 'HTTP server on'
+  severity: FAIL
+  why: 'The web server sends sign-ins and pages in clear text.'
+  fix: 'no ip http server'
+  links: [iosxe-hardening, ios-hardening]
+  plain:
+    problem: 'Device web pages without encryption'
+    meaning: 'Someone on the network can read the password.'
+  check:
+    forbid: 'ip http server$'
+    finding: 'ip http server is on'
+
+- id: web ui
+  name: 'Web UI open to any address'
+  severity: FAIL
+  platforms: [cisco_ios, cisco_xe]
+  why: 'The web UI has had flaws that needed no sign-in, and it answers every address until an access list limits it.'
+  fix: 'ip http access-class with a list of the management addresses, or no ip http secure-server when the web UI isn''t used.'
+  links: [iosxe-hardening]
+  plain:
+    problem: 'Device web pages open to every address'
+    meaning: 'Anyone who can reach the device can try to sign in.'
+  script: web_ui
+
+- id: snmp community
+  name: 'SNMP community public, private or read-write'
+  severity: FAIL
+  why: 'A community works like a password. public and private are the first that are tried, and a read-write one can change the device.'
+  fix: 'Remove the community. Use SNMPv3, or a read-only community with a name that can''t be guessed and an access list.'
+  links: [iosxe-hardening, nxos-hardening, asa-hardening]
+  plain:
+    problem: 'Devices that can be read or changed with a well-known password'
+    meaning: 'Anyone on the network can try it.'
+  script: snmp_community
+
+- id: enable password
+  name: 'enable password instead of enable secret'
+  severity: FAIL
+  platforms: [cisco_ios, cisco_xe, cisco_nxos]
+  why: 'enable password is stored in clear text or in a form that is reversed in seconds. enable secret is stored as a hash.'
+  fix: 'Set enable secret, then no enable password.'
+  links: [iosxe-hardening, ios-hardening]
+  plain:
+    problem: 'Administrator passwords stored in a weak form'
+    meaning: 'Whoever sees the configuration can work the password out.'
+  script: enable_password
+
+- id: vty login
+  name: 'VTY lines without login, or no aaa new-model'
+  severity: FAIL
+  platforms: [cisco_ios, cisco_xe]
+  why: 'Without a login on the lines, or with AAA off, someone may get in without an account of their own, and nothing records who it was.'
+  fix: 'aaa new-model with a login method, and no "no login" on any line vty.'
+  links: [iosxe-hardening]
+  plain:
+    problem: 'Weak or missing sign-in for administrators'
+    meaning: 'Someone may get in without an account of their own.'
+  script: vty_login
+
+- id: acl any
+  name: 'Access list permitting ip any any'
+  severity: FAIL
+  platforms: [cisco_asa]
+  why: 'A list that permits everything makes the firewall pass whatever arrives on that interface.'
+  fix: 'Replace the permit ip any any line with the addresses and services that are needed.'
+  links: [asa-hardening]
+  plain:
+    problem: 'A firewall rule that lets everything through'
+    meaning: 'The firewall does not protect what is behind it.'
+  script: acl_any
+
+- id: type 7
+  name: 'Type 7 passwords, or service password-encryption off'
+  severity: WARN
+  platforms: [cisco_ios, cisco_xe]
+  why: >-
+    Type 7 is reversible: whoever sees the configuration can read the password. Without service password-encryption, passwords stand in clear
+    text.
+  fix: 'service password-encryption, and move the passwords to a secret (type 8 or 9).'
+  links: [iosxe-hardening, ios-hardening]
+  script: type7
+
+- id: type 5
+  name: 'Type 5 (MD5) secrets'
+  severity: WARN
+  platforms: [cisco_ios, cisco_xe]
+  why: 'Type 5 is MD5, which is quick to guess offline once someone has the configuration.'
+  fix: 'Set the secret again as type 8 or 9: algorithm-type scrypt secret.'
+  links: [iosxe-hardening]
+  script: type5
+
+- id: ssh version
+  name: 'SSH not forced to version 2'
+  severity: WARN
+  platforms: [cisco_ios, cisco_xe, cisco_asa]
+  why: 'Version 1 of SSH has known weaknesses.'
+  fix: 'IOS and IOS XE: ip ssh version 2. ASA before 9.16: ssh version 2.'
+  links: [iosxe-hardening, asa-hardening]
+  script: ssh2
+
+- id: exec-timeout
+  name: 'exec-timeout never or over 10 minutes on console or VTY lines'
+  severity: WARN
+  platforms: [cisco_ios, cisco_xe, cisco_asa]
+  why: 'A session left open stays signed in for whoever comes to the keyboard next.'
+  fix: 'exec-timeout 10 0 or less on the console and VTY lines. ASA: console timeout 10.'
+  links: [iosxe-hardening, asa-hardening]
+  script: exec_timeout
+
+- id: access-class
+  name: 'VTY lines without an access-class'
+  severity: WARN
+  why: 'Without an access list, every address that reaches the device can try to sign in.'
+  fix: >-
+    IOS, IOS XE and NX-OS: access-class with the management addresses, in, on every line vty. ASA: name the management networks in the ssh and
+    http lines instead of 0.0.0.0 0.0.0.0.
+  links: [iosxe-hardening, nxos-hardening, asa-hardening]
+  script: access_class
+
+- id: lockout
+  name: 'No lockout after failed logins'
+  severity: WARN
+  platforms: [cisco_ios, cisco_xe, cisco_asa]
+  why: 'Without a limit, passwords can be guessed for as long as it takes.'
+  fix: 'aaa local authentication attempts max-fail 5, or on IOS and IOS XE login block-for.'
+  links: [iosxe-hardening, asa-hardening]
+  script: lockout
+
+- id: accounting
+  name: 'No AAA accounting'
+  severity: WARN
+  why: 'Without accounting there is no record on another system of who signed in and what they changed.'
+  fix: 'aaa accounting for exec and commands to a TACACS+ or RADIUS server.'
+  links: [iosxe-hardening, nxos-hardening, asa-hardening]
+  check:
+    require: 'aaa accounting '
+    finding: 'no aaa accounting'
+
+- id: banner
+  name: 'No login banner'
+  severity: WARN
+  why: 'A notice before sign-in says that only authorised use is allowed, which some countries need before misuse can be acted on.'
+  fix: 'banner login or banner motd, without details about the device.'
+  links: [iosxe-hardening, nxos-hardening, asa-hardening]
+  check:
+    require: 'banner (login|motd)\b'
+    finding: 'no banner login or banner motd'
+
+- id: logging
+  name: 'No logging host'
+  severity: WARN
+  why: 'Messages kept only on the device are lost when it restarts, and can be cleared by whoever got in.'
+  fix: 'IOS and IOS XE: logging host. NX-OS: logging server. ASA: logging host and logging enable.'
+  links: [iosxe-hardening, nxos-hardening, asa-hardening]
+  script: logging_host
+
+- id: log debug
+  name: 'Syslog at debugging level'
+  severity: WARN
+  why: 'Debug messages can flood the log server and the device''s processor, and hide the ones that matter.'
+  fix: 'IOS, IOS XE and ASA: logging trap informational. NX-OS: level 6 or lower on the logging server line.'
+  links: [iosxe-hardening, nxos-hardening, asa-hardening]
+  script: log_debug
+
+- id: log timestamps
+  name: 'Log timestamps off'
+  severity: WARN
+  platforms: [cisco_ios, cisco_xe, cisco_asa]
+  why: 'Without the date and time on each message, events can''t be put in order or compared with other devices.'
+  fix: 'IOS and IOS XE: service timestamps log datetime msec. ASA: logging timestamp.'
+  links: [iosxe-hardening, asa-hardening]
+  script: log_timestamps
+
+- id: ntp
+  name: 'No NTP server'
+  severity: WARN
+  why: 'With a clock that drifts, log times are wrong and certificates can fail.'
+  fix: 'ntp server with at least two servers.'
+  links: [iosxe-hardening, nxos-hardening, asa-hardening]
+  check:
+    require: 'ntp server '
+    finding: 'no ntp server'
+
+- id: ntp auth
+  name: 'NTP not authenticated'
+  severity: WARN
+  why: 'Without authentication, someone who can answer as the time server can change the device''s clock.'
+  fix: 'ntp authenticate, ntp authentication-key and ntp trusted-key, with the key on each ntp server line.'
+  links: [iosxe-hardening, nxos-hardening, asa-hardening]
+  script: ntp_auth
+
+- id: services
+  name: 'ip source-route, tcp-small-servers, ip finger or directed-broadcast on'
+  severity: WARN
+  platforms: [cisco_ios, cisco_xe]
+  why: 'These old services aren''t needed any more, and have been used to map networks, amplify attacks and get around filters.'
+  fix: >-
+    no ip source-route, no service tcp-small-servers, no service udp-small-servers, no ip finger, no ip bootp server, no service pad, no service
+    config, and no ip directed-broadcast on each interface.
+  links: [iosxe-hardening, ios-hardening]
+  script: services
+
+- id: smart install
+  name: 'Smart Install not disabled'
+  severity: WARN
+  platforms: [cisco_ios]
+  why: 'Smart Install has no sign-in. Attackers have used it to copy and replace configurations.'
+  fix: 'no vstack. When the release doesn''t have that command, block TCP port 4786 with an access list.'
+  links: [smart-install]
+  script: smart_install
+
+- id: snmp acl
+  name: 'SNMP community without an access list'
+  severity: WARN
+  platforms: [cisco_ios, cisco_xe, cisco_nxos]
+  why: 'Without an access list, every address that knows or guesses the community can read the device.'
+  fix: 'IOS and IOS XE: put an access list at the end of the snmp-server community line. NX-OS: snmp-server community NAME use-ipv4acl LIST.'
+  links: [iosxe-hardening, nxos-hardening]
+  script: snmp_acl
+
+- id: snmp v2c
+  name: 'SNMP version 1 or 2c in use'
+  severity: WARN
+  why: 'Versions 1 and 2c send the community and all the answers in clear text.'
+  fix: 'Set up SNMPv3 users with authentication and encryption, then remove the communities.'
+  links: [iosxe-hardening, nxos-hardening, asa-hardening]
+  script: snmp_v2c
+
+- id: icmp redirects
+  name: 'ICMP redirects or proxy ARP on routed interfaces'
+  severity: WARN
+  platforms: [cisco_ios, cisco_xe, cisco_nxos]
+  why: >-
+    Redirects can be used to steer traffic through another computer, and proxy ARP hides wrong addressing and lets hosts reach further than
+    intended.
+  fix: 'no ip redirects and no ip proxy-arp on each routed interface.'
+  links: [iosxe-hardening, nxos-hardening]
+  script: icmp_redirects
+
+- id: routing auth
+  name: 'Routing protocol without authentication'
+  severity: WARN
+  why: 'Without a password, another router on the network can join and give out false routes, or take over the gateway address.'
+  fix: 'A password or key chain for each BGP neighbor, and for OSPF, EIGRP, RIP, HSRP, VRRP and GLBP.'
+  links: [iosxe-hardening, nxos-hardening]
+  script: routing_auth
+
+- id: threat detection
+  name: 'Threat detection or TCP sequence randomization off'
+  severity: WARN
+  platforms: [cisco_asa]
+  why: 'These protections are on by default. Without them the ASA doesn''t notice scans and floods, and connections can be guessed.'
+  fix: 'threat-detection basic-threat, and remove set connection random-sequence-number disable.'
+  links: [asa-hardening]
+  script: threat_detection
+
+- id: dhcp snooping
+  name: 'DHCP snooping off'
+  severity: WARN
+  platforms: [cisco_ios, cisco_xe, cisco_nxos]
+  why: 'Any computer on the switch can answer as a DHCP server and send others through itself.'
+  fix: 'ip dhcp snooping, ip dhcp snooping vlan for the user VLANs, and ip dhcp snooping trust on the uplinks. NX-OS also needs feature dhcp.'
+  links: [dhcp-snooping, nxos-arp-inspection]
+  script: dhcp_snooping
+
+- id: arp inspection
+  name: 'Dynamic ARP inspection off'
+  severity: WARN
+  platforms: [cisco_ios, cisco_xe, cisco_nxos]
+  why: 'A computer can claim another''s address and read its traffic.'
+  fix: 'ip arp inspection vlan for the user VLANs, with ip arp inspection trust on the uplinks. It relies on DHCP snooping, so turn that on first.'
+  links: [arp-inspection, nxos-arp-inspection]
+  script: arp_inspection
+
+- id: bpdu guard
+  name: 'BPDU guard off on access ports'
+  severity: WARN
+  platforms: [cisco_ios, cisco_xe, cisco_nxos]
+  why: 'A switch plugged into an access port can change the spanning tree, which can cut off the network or draw traffic to it.'
+  fix: 'IOS and IOS XE: spanning-tree portfast bpduguard default. NX-OS: spanning-tree port type edge bpduguard default.'
+  links: [bpdu-guard]
+  script: bpdu_guard
+
+- id: port security
+  name: 'Access ports without port security'
+  severity: WARN
+  platforms: [cisco_ios, cisco_xe, cisco_nxos]
+  why: 'Without a limit on addresses, one port can fill the switch''s address table, which makes it send traffic to every port.'
+  fix: 'switchport port-security with a maximum on each access port. Ports with 802.1X may not need it.'
+  links: [iosxe-hardening, nxos-hardening]
+  script: port_security
+
+- id: vtp
+  name: 'VTP not transparent or off'
+  severity: WARN
+  platforms: [cisco_ios, cisco_xe, cisco_nxos]
+  why: 'A switch with a higher revision number can overwrite or delete every VLAN.'
+  fix: 'vtp mode transparent or vtp mode off.'
+  links: [vtp]
+  script: vtp
+
+- id: vlan 1
+  name: 'VLAN 1 in use'
+  severity: WARN
+  platforms: [cisco_ios, cisco_xe, cisco_nxos]
+  why: 'VLAN 1 carries control traffic and is on every trunk by default. As the native VLAN it makes VLAN hopping possible.'
+  fix: 'Give trunks an unused native VLAN, and move the management address to a VLAN of its own.'
+  links: [vlan-trunks]
+  script: vlan1

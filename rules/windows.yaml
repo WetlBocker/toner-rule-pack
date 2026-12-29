@@ -1,0 +1,246 @@
+# Windows. See docs/rules.md for what each line means.
+vendor: windows
+name: 'Windows'
+config: 'Windows settings'
+format: windows
+
+sources:                    # the vendor's own pages, named by the rules below
+  smbv1:
+    title: 'Detect, enable and disable SMBv1, SMBv2 and SMBv3'
+    url: https://learn.microsoft.com/en-us/windows-server/storage/file-server/troubleshoot/detect-enable-and-disable-smbv1-v2-v3
+  smb-signing:
+    title: 'Overview of Server Message Block signing'
+    url: https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-signing-overview
+  llmnr:
+    title: 'Policy CSP: ADMX_DnsClient'
+    url: https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-dnsclient
+  lan-manager:
+    title: 'Network security: LAN Manager authentication level'
+    url: https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-R2-and-2012/jj852207(v=ws.11)
+  lsa-protection:
+    title: 'Configure added LSA protection'
+    url: https://learn.microsoft.com/en-us/windows-server/security/credentials-protection-and-management/configuring-additional-lsa-protection
+  wdigest:
+    title: 'Microsoft security advisory: Update to improve credentials protection and management'
+    url: https://support.microsoft.com/en-us/topic/microsoft-security-advisory-update-to-improve-credentials-protection-and-management-may-13-2014-93434251-04ac-b7f3-52aa-9f951c14b649
+  credential-guard:
+    title: 'Configure Credential Guard'
+    url: https://learn.microsoft.com/en-us/windows/security/identity-protection/credential-guard/configure
+  firewall:
+    title: 'Windows Firewall rules'
+    url: https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/rules
+  remote-desktop:
+    title: 'Remote Desktop: Allow access to your PC'
+    url: https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/remotepc/remote-desktop-allow-access
+  uac:
+    title: 'User Account Control settings and configuration'
+    url: https://learn.microsoft.com/en-us/windows/security/application-security/application-control/user-account-control/settings-and-configuration
+  local-accounts:
+    title: 'Local accounts'
+    url: https://learn.microsoft.com/en-us/windows/security/identity-protection/access-control/local-accounts
+  password-policy:
+    title: 'Password Policy'
+    url: https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/password-policy
+  lockout:
+    title: 'Set the account lockout threshold to the recommended value'
+    url: https://learn.microsoft.com/en-us/services-hub/microsoft-engage-center/health/remediation-steps-ad/set-the-account-lockout-threshold-to-the-recommended-value
+  audit-policy:
+    title: 'Audit Policy Recommendations'
+    url: https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/audit-policy-recommendations
+  defender:
+    title: 'Configure real-time protection of Microsoft Defender Antivirus'
+    url: https://learn.microsoft.com/en-us/defender-endpoint/configure-real-time-protection-microsoft-defender-antivirus
+  tls:
+    title: 'Protocols in TLS/SSL (Schannel SSP)'
+    url: https://learn.microsoft.com/en-us/windows/win32/secauthn/protocols-in-tls-ssl--schannel-ssp-
+  ldap-signing:
+    title: 'LDAP signing for Active Directory Domain Services'
+    url: https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/ldap-signing
+  print-spooler:
+    title: 'Defender for Identity: Identity infrastructure assessments'
+    url: https://learn.microsoft.com/en-us/defender-for-identity/security-posture-assessments/identity-infrastructure
+
+rules:
+- id: win smb1
+  name: 'SMBv1 on'
+  severity: FAIL
+  why: 'SMBv1 is outdated, and ransomware such as WannaCry spread through it.'
+  fix: 'Remove the SMB 1.0/CIFS feature. Check first that no old scanner or storage still needs it.'
+  links: [smbv1]
+  plain:
+    problem: 'An outdated file-sharing protocol is on'
+    meaning: 'Ransomware has spread through it.'
+  script: smb1
+
+- id: win smb signing
+  name: 'SMB signing not required'
+  severity: WARN
+  why: 'Without signing, someone on the network can pass on a sign-in to another computer and act as that user.'
+  fix: 'Enable Microsoft network server and Microsoft network client: Digitally sign communications (always) by policy.'
+  links: [smb-signing]
+  script: smb_signing
+
+- id: win llmnr
+  name: 'LLMNR on'
+  severity: WARN
+  why: 'When a name isn''t found, Windows asks the whole network. Whoever answers can collect the user''s sign-in.'
+  fix: 'Enable Turn off multicast name resolution under Computer Configuration > Administrative Templates > Network > DNS Client.'
+  links: [llmnr]
+  script: llmnr
+
+- id: win ntlm
+  name: 'LAN Manager level below 5'
+  severity: FAIL
+  why: 'Older LAN Manager answers are cracked quickly. Level 5 sends and accepts NTLMv2 only.'
+  fix: 'Set Network security: LAN Manager authentication level to Send NTLMv2 response only. Refuse LM & NTLM. Check old devices first.'
+  links: [lan-manager]
+  plain:
+    problem: 'Old, weak sign-in methods are allowed'
+    meaning: 'Captured sign-ins are easier to crack.'
+  script: ntlm
+
+- id: win lsa protection
+  name: 'LSA protection off'
+  severity: WARN
+  why: 'Without it, a program with administrator rights can read sign-ins from memory.'
+  fix: 'Set RunAsPPL to 1 under HKLM\SYSTEM\CurrentControlSet\Control\Lsa, or by policy, and restart.'
+  links: [lsa-protection]
+  script: lsa_protection
+
+- id: win wdigest
+  name: 'WDigest stores credentials'
+  severity: FAIL
+  why: 'WDigest keeps the passwords of signed-in users in memory in clear text.'
+  fix: 'Set UseLogonCredential to 0 under SecurityProviders\WDigest, or remove the value.'
+  links: [wdigest]
+  plain:
+    problem: 'Windows keeps passwords readable in memory'
+    meaning: 'Someone who gets into the computer can take them.'
+  script: wdigest
+
+- id: win credential guard
+  name: 'Credential Guard off'
+  severity: WARN
+  why: 'Credential Guard keeps domain sign-ins where even an administrator''s program can''t read them.'
+  fix: 'Enable Turn On Virtualization Based Security with Credential Guard under Device Guard, by policy.'
+  links: [credential-guard]
+  script: credential_guard
+
+- id: win firewall
+  name: 'Windows Firewall off'
+  severity: FAIL
+  why: 'The computer''s services are open to every other computer on its network.'
+  fix: 'Turn on Windows Defender Firewall for the domain, private and public profiles, and allow only what is needed.'
+  links: [firewall]
+  plain:
+    problem: 'Windows firewall off'
+    meaning: 'The computer is open to others on its network.'
+  script: firewall
+
+- id: win rdp nla
+  name: 'RDP without network-level authentication'
+  severity: WARN
+  why: 'Without network-level authentication, someone gets a sign-in screen, and flaws in it, before giving a password.'
+  fix: 'Enable Require user authentication for remote connections by using Network Level Authentication by policy.'
+  links: [remote-desktop]
+  script: rdp_nla
+
+- id: win uac
+  name: 'UAC off'
+  severity: FAIL
+  why: 'With UAC off, every program an administrator starts gets full rights without asking.'
+  fix: 'Enable User Account Control: Run all administrators in Admin Approval Mode, and restart.'
+  links: [uac]
+  plain:
+    problem: 'Programs get administrator rights without asking'
+    meaning: 'Harmful software can take over the computer.'
+  script: uac
+
+- id: win guest
+  name: 'Guest account enabled'
+  severity: FAIL
+  why: 'Someone can use the computer without an account of their own, and nothing records who it was.'
+  fix: 'Disable Accounts: Guest account status by policy.'
+  links: [local-accounts]
+  plain:
+    problem: 'The Windows guest account is on'
+    meaning: 'Someone may sign in without an account of their own.'
+  script: guest
+
+- id: win password
+  name: 'Password policy weak'
+  severity: WARN
+  why: 'Short or reused passwords are guessed quickly.'
+  fix: 'Set Minimum password length to 14, turn on complexity and set Enforce password history to 24.'
+  links: [password-policy]
+  script: password
+
+- id: win reversible
+  name: 'Reversible password encryption on'
+  severity: FAIL
+  why: 'Passwords stored like this can be turned back into clear text.'
+  fix: 'Disable Store passwords using reversible encryption, then have the passwords changed.'
+  links: [password-policy]
+  plain:
+    problem: 'Passwords stored in a readable form'
+    meaning: 'Someone who gets the list can read them.'
+  script: reversible
+
+- id: win lockout
+  name: 'Account lockout weak'
+  severity: WARN
+  why: 'Without a lockout, passwords can be guessed for as long as it takes.'
+  fix: 'Set Account lockout threshold to 3 or fewer attempts, and its duration and reset to 15 minutes or more.'
+  links: [lockout]
+  script: lockout
+
+- id: win audit logon
+  name: 'Logon auditing incomplete'
+  severity: WARN
+  why: 'Without these events, a break-in leaves no trace of who signed in and from where.'
+  fix: 'Turn on the named subcategories under Advanced Audit Policy Configuration > Logon/Logoff and Account Logon.'
+  links: [audit-policy]
+  script: audit_logon
+
+- id: win audit changes
+  name: 'Change auditing incomplete'
+  severity: WARN
+  why: 'Without these events, there is no record of new accounts, changed groups or started programs.'
+  fix: 'Turn on the named subcategories under Advanced Audit Policy Configuration.'
+  links: [audit-policy]
+  script: audit_changes
+
+- id: win defender
+  name: 'Defender real-time protection off'
+  severity: FAIL
+  why: 'Harmful software isn''t stopped when it starts.'
+  fix: 'Turn on real-time protection in Windows Security, or by policy, unless another antivirus is in use.'
+  links: [defender]
+  plain:
+    problem: 'Antivirus not watching'
+    meaning: 'Harmful software is not stopped when it starts.'
+  script: defender
+
+- id: win tls
+  name: 'TLS 1.0 or 1.1 on'
+  severity: WARN
+  why: 'TLS 1.0 and 1.1 are outdated and have known weaknesses.'
+  fix: 'Set Enabled to 0 under SCHANNEL\Protocols\TLS 1.0\Server and TLS 1.1\Server, and restart. Check old programs first.'
+  links: [tls]
+  script: tls
+
+- id: win ldap signing
+  name: 'LDAP signing not required'
+  severity: WARN
+  why: 'Without signing, someone on the network can change what is sent to the domain controller, or pass on a sign-in to it.'
+  fix: 'Set Domain controller: LDAP server signing requirements to Require signing. Look for event 2889 first to find programs that don''t sign.'
+  links: [ldap-signing]
+  script: ldap_signing
+
+- id: win spooler
+  name: 'Print Spooler on'
+  severity: WARN
+  why: 'The print spooler on a domain controller can be made to sign in to an attacker''s computer, and has had serious flaws.'
+  fix: 'Stop the Print Spooler service and set it to Disabled on domain controllers.'
+  links: [print-spooler]
+  script: spooler

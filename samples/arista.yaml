@@ -1,0 +1,244 @@
+# Arista: what each rule answers for a configuration. Every rule has one that breaks it and one that keeps it; see docs/rules.md.
+
+- rule: ar telnet
+  answer: FAIL
+  finding: 'management telnet is on: set shutdown under management telnet'
+  config: |-
+    management telnet
+       no shutdown
+
+- rule: ar telnet
+  answer: OK
+  config: |-
+    ! device: sw1 (DCS-7050, EOS-4.28)
+    management telnet
+       shutdown
+
+- rule: ar http api
+  answer: FAIL
+  finding: 'eAPI over HTTP: remove protocol http under management api http-commands'
+  config: |-
+    management api http-commands
+       protocol http
+       no shutdown
+
+- rule: ar http api
+  answer: OK
+  config: |-
+    ! device: sw1 (DCS-7050, EOS-4.28)
+    management api http-commands
+       no protocol http
+       no shutdown
+
+- rule: ar nopassword
+  answer: FAIL
+  finding: 'username admin nopassword: set a secret'
+  config: |-
+    ! device: sw1 (DCS-7050, EOS-4.28)
+    username admin privilege 15 role network-admin nopassword
+
+- rule: ar nopassword
+  answer: FAIL
+  finding: 'username ops nopassword: set a secret'
+  config: |-
+    ! device: sw1 (DCS-7050SX3-48YC8, EOS-4.28.3M)
+    username ops privilege 1 nopassword
+
+- rule: ar nopassword
+  answer: OK
+  config: |-
+    ! device: sw1 (DCS-7050, EOS-4.28)
+    username admin privilege 15 role network-admin secret sha512 $6$x
+
+- rule: ar snmp community
+  answer: FAIL
+  finding: 'snmp-server community <masked>: change the community and use ro (snmp-server community)'
+  config: |-
+    ! device: sw1 (DCS-7050SX3-48YC8, EOS-4.28.3M)
+    snmp-server community public rw
+
+- rule: ar snmp community
+  answer: OK
+  config: |-
+    ! device: sw1 (DCS-7050SX3-48YC8, EOS-4.28.3M)
+    snmp-server community mon ro MGMT
+
+- rule: ar snmp community
+  answer: N/A
+  finding: '2 communities; whether one is public, private or read-write cannot be told, the stored backup masks it (Settings > Config backups)'
+  config: |-
+    ! device: sw1 (DCS-7050SX3-48YC8, EOS-4.28.3M)
+    snmp-server community <masked>
+    snmp-server community <masked>
+
+- rule: ar snmp v2c
+  answer: WARN
+  finding: '1 community (version 1 or 2c); 0 SNMPv3 users: remove snmp-server community and use snmp-server user v3'
+  config: |-
+    ! device: sw1 (DCS-7050SX3-48YC8, EOS-4.28.3M)
+    snmp-server community mon ro MGMT
+
+- rule: ar snmp v2c
+  answer: WARN
+  finding: '2 communities (version 1 or 2c); 1 SNMPv3 user: remove snmp-server community and use snmp-server user v3'
+  config: |-
+    ! device: sw1 (DCS-7050SX3-48YC8, EOS-4.28.3M)
+    snmp-server community public rw
+    snmp-server community mon ro
+    snmp-server user u1 g1 v3
+
+- rule: ar snmp v2c
+  answer: OK
+  config: |-
+    ! device: sw1 (DCS-7050, EOS-4.28)
+    snmp-server user nms ops v3 auth sha abc priv aes abc
+
+- rule: ar snmp acl
+  answer: WARN
+  finding: '2 of 2 without an access list: add one to snmp-server community'
+  config: |-
+    ! device: sw1 (DCS-7050SX3-48YC8, EOS-4.28.3M)
+    snmp-server community public rw
+    snmp-server community mon ro
+
+- rule: ar snmp acl
+  answer: OK
+  config: |-
+    ! device: sw1 (DCS-7050SX3-48YC8, EOS-4.28.3M)
+    snmp-server community mon ro MGMT
+
+- rule: ar snmp acl
+  answer: N/A
+  finding: '2 communities; whether each has an access list cannot be told, the stored backup masks it (Settings > Config backups)'
+  config: |-
+    ! device: sw1 (DCS-7050SX3-48YC8, EOS-4.28.3M)
+    snmp-server community <masked>
+    snmp-server community <masked>
+
+- rule: ar ssh acl
+  answer: WARN
+  finding: 'no ip access-group under management ssh: add one'
+  config: |-
+    ! device: sw1 (DCS-7050, EOS-4.28)
+
+- rule: ar ssh acl
+  answer: OK
+  config: |-
+    management ssh
+          ip access-group SSH-IN in
+
+- rule: ar idle timeout
+  answer: WARN
+  finding: 'management console: idle-timeout 0: set idle-timeout 10'
+  config: |-
+    management console
+       idle-timeout 0
+    management ssh
+       idle-timeout 10
+
+- rule: ar idle timeout
+  answer: WARN
+  finding: 'management console: idle-timeout not set: set idle-timeout 10; management ssh: idle-timeout not set: set idle-timeout 10'
+  config: |-
+    ! device: sw1 (DCS-7050, EOS-4.28)
+
+- rule: ar idle timeout
+  answer: OK
+  config: |-
+    management console
+       idle-timeout 10
+    management ssh
+       idle-timeout 10
+
+- rule: ar lockout
+  answer: WARN
+  finding: 'aaa authentication policy lockout is not set: set aaa authentication policy lockout failure 3 duration 900'
+  config: |-
+    ! device: sw1 (DCS-7050, EOS-4.28)
+
+- rule: ar lockout
+  answer: OK
+  config: |-
+    aaa authentication policy lockout failure 3 window 1 duration 900
+    management telnet
+
+- rule: ar password length
+  answer: WARN
+  finding: 'password minimum length not set: set password minimum length 15 under management security'
+  config: |-
+    ! device: sw1 (DCS-7050, EOS-4.28)
+
+- rule: ar password length
+  answer: OK
+  config: |-
+    management security
+       password minimum length 15
+
+- rule: ar password length
+  answer: N/A
+  finding: 'the minimum length, the stored backup masks it (Settings > Config backups)'
+  config: |-
+    management security
+       password <masked>
+
+- rule: ar banner
+  answer: WARN
+  finding: 'no banner login or banner motd: set one'
+  config: |-
+    ! device: sw1 (DCS-7050, EOS-4.28)
+
+- rule: ar banner
+  answer: OK
+  config: |-
+    ! device: sw1 (DCS-7050SX3-48YC8, EOS-4.28.3M)
+    banner login
+
+- rule: ar logging
+  answer: WARN
+  finding: 'no logging host: set logging host'
+  config: |-
+    ! device: sw1 (DCS-7050, EOS-4.28)
+
+- rule: ar logging
+  answer: OK
+  config: |-
+    logging host 10.0.0.5
+    management telnet
+
+- rule: ar ntp
+  answer: WARN
+  finding: 'no ntp server: set ntp server'
+  config: |-
+    ! device: sw1 (DCS-7050, EOS-4.28)
+
+- rule: ar ntp
+  answer: OK
+  config: |-
+    management ssh
+    ntp server 10.0.0.1
+
+- rule: ar ntp auth
+  answer: WARN
+  finding: 'ntp authenticate is not set: set ntp authenticate servers and ntp trusted-key'
+  config: |-
+    management ssh
+    ntp server 10.0.0.1
+
+- rule: ar ntp auth
+  answer: OK
+  config: |-
+    ntp authenticate
+    ntp server 10.0.0.1 key 1
+    management telnet
+
+- rule: ar accounting
+  answer: WARN
+  finding: 'no aaa accounting: set aaa accounting commands all default start-stop logging'
+  config: |-
+    ! device: sw1 (DCS-7050, EOS-4.28)
+
+- rule: ar accounting
+  answer: OK
+  config: |-
+    aaa accounting commands all default start-stop logging
+    management telnet

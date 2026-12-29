@@ -1,0 +1,160 @@
+# HPE Aruba. See docs/rules.md for what each line means.
+vendor: hpe
+name: 'HPE Aruba'
+config: 'AOS'
+format: aruba
+
+sources:                    # the vendor's own pages, named by the rules below
+  aoscx-hardening:
+    title: 'AOS-CX 10.15 Hardening Guide'
+    url: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.15/PDF/hardening.pdf
+  aoscx-lockout:
+    title: 'AOS-CX: aaa authentication limit-login-attempts'
+    url: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.15/HTML/security_8100-8360/Content/Chp_Loc_AAA/Loc_AAA_cmds/aaa-aut-lim-log-att-10.htm
+  aoscx-security:
+    title: 'AOS-CX 10.15 Security Guide'
+    url: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.15/PDF/security_832x-8400-9300-10000.pdf
+  aoss-security:
+    title: 'AOS-S 16.11 Access Security Guide'
+    url: https://arubanetworking.hpe.com/techdocs/AOS-Switch/16.11/Aruba%203810M5400R%20Access%20Security%20Guide%20for%20AOS-S%2016.11.pdf
+  aoss-basic:
+    title: 'AOS-S 16.11 Basic Operation Guide'
+    url: https://arubanetworking.hpe.com/techdocs/AOS-Switch/16.11/Aruba%20Basic%20Operation%20Guide%20for%20AOS-S%2016.11.pdf
+  aoss-web:
+    title: 'AOS-S 16.11: Using the CLI interface to enable SSL'
+    url: https://arubanetworking.hpe.com/techdocs/AOS-S/16.11/ASG/YC/content/common%20files/usi-cli-int-ena-ssl.htm
+
+rules:
+- id: hp telnet
+  name: 'Telnet on'
+  severity: FAIL
+  platforms: [aruba_osswitch]
+  why: 'Telnet sends the user name, the password and everything typed in clear text.'
+  fix: 'no telnet-server'
+  links: [aoss-basic]
+  plain:
+    problem: 'Device sign-ins sent unencrypted'
+    meaning: 'Someone on the network can read the password.'
+  check:
+    require: 'no telnet-server\s*$'
+    finding: 'no telnet-server is not set: set no telnet-server'
+
+- id: hp http
+  name: 'HTTP management on'
+  severity: FAIL
+  platforms: [aruba_osswitch]
+  why: 'The web page sends the password in clear text.'
+  fix: 'web-management ssl with a certificate, then no web-management plaintext.'
+  links: [aoss-web, aoss-security]
+  plain:
+    problem: 'Device web pages without encryption'
+    meaning: 'Someone on the network can read the password.'
+  check:
+    require: 'no web-management(\s+plaintext)?\s*$'
+    finding: 'no web-management plaintext is not set: set web-management ssl and no web-management plaintext'
+
+- id: hp snmp community
+  name: 'SNMP community public, private or read-write'
+  severity: FAIL
+  why: 'public and private are the first communities that are tried, and a read-write one can change the switch.'
+  fix: 'Remove the community. Use SNMPv3, or a restricted community with a name that can''t be guessed.'
+  links: [aoscx-hardening, aoss-security]
+  plain:
+    problem: 'Devices that can be read or changed with a well-known password'
+    meaning: 'Anyone on the network can try it.'
+  script: snmp_community
+
+- id: hp snmp v2c
+  name: 'SNMP version 1 or 2c in use'
+  severity: WARN
+  why: 'Versions 1 and 2c send the community and all the answers in clear text.'
+  fix: 'Set up SNMPv3 users with authentication and privacy, then remove the communities. On ArubaOS-Switch add snmpv3 only.'
+  links: [aoscx-hardening, aoss-security]
+  script: snmp_v2c
+
+- id: hp lockout
+  name: 'No lockout after failed logins'
+  severity: WARN
+  why: 'Without a lockout, passwords can be guessed for as long as it takes.'
+  fix: >-
+    AOS-CX: aaa authentication limit-login-attempts 3 lockout-time 900. ArubaOS-Switch: aaa authentication lockout-delay with aaa authentication
+    num-attempts.
+  links: [aoscx-lockout, aoss-security]
+  script: lockout
+
+- id: hp password length
+  name: 'Password minimum under 15'
+  severity: WARN
+  why: 'Short passwords are guessed quickly.'
+  fix: 'AOS-CX: aaa authentication minimum-password-length 15. ArubaOS-Switch: password minimum-length 15.'
+  links: [aoscx-security, aoss-security]
+  script: password_length
+
+- id: hp timeout
+  name: 'Session timeout over 10 minutes'
+  severity: WARN
+  platforms: [aruba_aoscx]
+  why: 'A session left open stays signed in for whoever comes to the keyboard next.'
+  fix: 'session-timeout 10'
+  links: [aoscx-security]
+  script: timeout
+
+- id: hp banner
+  name: 'No login banner'
+  severity: WARN
+  why: 'A notice before sign-in says that only authorised use is allowed, which some countries need before misuse can be acted on.'
+  fix: 'banner motd, without details about the switch.'
+  links: [aoscx-security, aoss-basic]
+  check:
+    require: 'banner (motd|exec)\b'
+    finding: 'no banner motd or banner exec: set one'
+
+- id: hp logging
+  name: 'No logging host'
+  severity: WARN
+  why: 'Messages kept only on the switch are lost when it restarts, and can be cleared by whoever got in.'
+  fix: 'logging with the address of a log server.'
+  links: [aoscx-hardening]
+  check:
+    require: 'logging (\d+\.\d+\.\d+\.\d+|[0-9a-fA-F]*:[0-9a-fA-F:]+|[\w-]+(\.[\w-]+)+)(\s|$)'
+    finding: 'no logging host: set logging {server}'
+
+- id: hp ntp
+  name: 'No NTP server'
+  severity: WARN
+  why: 'With a clock that drifts, log times are wrong and certificates can fail.'
+  fix: 'ntp server with at least two servers. ArubaOS-Switch can use sntp server instead.'
+  links: [aoscx-hardening]
+  check:
+    require: 's?ntp server\b'
+    finding: 'no ntp server: set ntp server'
+
+- id: hp ntp auth
+  name: 'NTP not authenticated'
+  severity: WARN
+  platforms: [aruba_aoscx]
+  why: 'Without authentication, someone who can answer as the time server can change the switch''s clock.'
+  fix: 'ntp authentication and ntp authentication-key, with the key on each ntp server line.'
+  links: [aoscx-hardening]
+  script: ntp_auth
+
+- id: hp mgmt acl
+  name: 'Management not limited by address'
+  severity: WARN
+  platforms: [aruba_osswitch]
+  why: 'Without it, every address that reaches the switch can try to sign in.'
+  fix: 'ip authorized-managers with the management network, its mask and access manager.'
+  links: [aoss-security]
+  check:
+    require: 'ip authorized-managers?(\s|$)'
+    finding: 'no ip authorized-manager: add ip authorized-manager lines'
+
+- id: hp accounting
+  name: 'No AAA accounting'
+  severity: WARN
+  why: 'Without accounting there is no record on another system of who signed in and what they changed.'
+  fix: 'aaa accounting to a TACACS+ or RADIUS server.'
+  links: [aoscx-hardening, aoss-security]
+  check:
+    require: 'aaa accounting\b'
+    finding: 'no aaa accounting: set aaa accounting'

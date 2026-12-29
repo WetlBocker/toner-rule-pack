@@ -1,0 +1,78 @@
+name: Release
+# After a merge that raised the version in rules/pack.yaml: signs the rules and publishes them, once a reviewer of the `release` environment
+# has approved it. docs/publishing.md says how it is set up.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: release
+jobs:
+  check:
+    uses: ./.github/workflows/check.yml
+  version:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.look.outputs.version }}
+      new: ${{ steps.look.outputs.new }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Is this version published already?
+        id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(sed -n "s/^version: '\([0-9.]*\)'.*/\1/p" rules/pack.yaml)
+          [ -n "$v" ] || { echo "No version in rules/pack.yaml"; exit 1; }
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          if gh api "repos/$GITHUB_REPOSITORY/releases" --paginate -q '.[].tag_name' | grep -qxF "v$v"; then
+            echo "new=false" >> "$GITHUB_OUTPUT"; echo "$v is published already: nothing to do."
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+  publish:
+    needs: [check, version]
+    if: needs.version.outputs.new == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: release                          # holds TONER_RULES_KEY; with a required reviewer nothing is signed without one
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: rules
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: WetlBocker/toner            # for its list of packages, with their hashes
+          ref: main
+          path: toner
+          persist-credentials: false
+          sparse-checkout: requirements.lock
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: 'python -m pip install --require-hashes --only-binary=:all: -r toner/requirements.lock'
+      - name: Sign
+        id: sign
+        env:
+          TONER_RULES_KEY: ${{ secrets.TONER_RULES_KEY }}
+        run: |
+          if [ -z "$TONER_RULES_KEY" ]; then
+            echo "::notice::There is no TONER_RULES_KEY in the release environment yet, so nothing was published. docs/publishing.md says how to make one."
+          else
+            python rules/tools/sign.py release
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Publish
+        if: steps.sign.outputs.signed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: gh release create "v$VERSION" rules/dist/toner-rules.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Rules $VERSION" --generate-notes

@@ -1,0 +1,164 @@
+# The rules that were ever published: id | name, and | retired for one that was taken out. An id and its name never change and are never used
+# for another rule: people switch rules off by id, and accept findings by name. tools/check.py --add writes the new ones.
+telnet | Telnet allowed on VTY lines
+http | HTTP server on
+web ui | Web UI open to any address
+snmp community | SNMP community public, private or read-write
+enable password | enable password instead of enable secret
+vty login | VTY lines without login, or no aaa new-model
+acl any | Access list permitting ip any any
+type 7 | Type 7 passwords, or service password-encryption off
+type 5 | Type 5 (MD5) secrets
+ssh version | SSH not forced to version 2
+exec-timeout | exec-timeout never or over 10 minutes on console or VTY lines
+access-class | VTY lines without an access-class
+lockout | No lockout after failed logins
+accounting | No AAA accounting
+banner | No login banner
+logging | No logging host
+log debug | Syslog at debugging level
+log timestamps | Log timestamps off
+ntp | No NTP server
+ntp auth | NTP not authenticated
+services | ip source-route, tcp-small-servers, ip finger or directed-broadcast on
+smart install | Smart Install not disabled
+snmp acl | SNMP community without an access list
+snmp v2c | SNMP version 1 or 2c in use
+icmp redirects | ICMP redirects or proxy ARP on routed interfaces
+routing auth | Routing protocol without authentication
+threat detection | Threat detection or TCP sequence randomization off
+dhcp snooping | DHCP snooping off
+arp inspection | Dynamic ARP inspection off
+bpdu guard | BPDU guard off on access ports
+port security | Access ports without port security
+vtp | VTP not transparent or off
+vlan 1 | VLAN 1 in use
+fg wan admin | Admin access on a WAN interface
+fg telnet http | Telnet or HTTP admin access
+fg policy any | Policy accepting everything from a WAN interface
+fg trusthost | Admins without trusted hosts
+fg default admin | Default "admin" account present
+fg idle timeout | Admin idle timeout over 10 minutes
+fg weak tls | Weak TLS settings
+fg snmp v2c | SNMP v1/v2c community enabled
+fg syslog | No syslog server, or syslog unencrypted
+fg ntp | NTP sync off
+fg password policy | Password policy off
+fg private data | Private data encryption off
+fg auto install | USB auto-install on
+fg dos | No DoS policy
+fg lockout | Admin lockout too short
+fg password length | Admin password minimum under 15
+fg password complexity | Password character rules off
+fg banner | No pre-login banner
+fg snmp public | SNMP community public or private
+fg snmp v3 | SNMPv3 user without authentication
+fg ntp auth | NTP servers without authentication
+fg ntp servers | Only one NTP server
+fg event log | Event logging off
+fg tls version | Old TLS on the web UI
+fg ldap | LDAP without TLS
+fg ssl vpn | SSL VPN open to any address
+fg two factor | Admins without two-factor
+pa telnet http | Telnet or HTTP management on
+pa rule any | Rule allowing everything
+pa permitted ip | Management with no permitted IPs
+pa default admin | Default "admin" account present
+pa lockout | No admin lockout
+pa idle timeout | Idle timeout never
+pa password complexity | Password complexity off
+pa tls | TLS below 1.2 on the web UI
+pa log forwarding | System logs not forwarded
+pa ntp | No NTP server
+pa snmp v2c | SNMP v2c in use
+pa snmp public | SNMP community public or private
+pa idle long | Idle timeout over 10 minutes
+pa password length | Password minimum under 15
+pa password chars | Password character rules off
+pa banner | No login banner
+pa ntp auth | NTP not authenticated
+pa ntp second | Only one NTP server
+pa config log | Config logs not forwarded
+pa snmp trap | SNMP traps on v2c
+pa ldap ssl | LDAP without SSL
+pa syslog udp | Syslog over UDP
+jn telnet http | Telnet or HTTP management on
+jn services | Legacy services on
+jn ssh root | Root login over SSH allowed
+jn lockout | No lockout after failed logins
+jn idle timeout | Login class without idle timeout
+jn password length | Password minimum under 15
+jn banner | No login banner
+jn snmp community | SNMP community public or private, or read-write
+jn snmp clients | SNMP community without clients
+jn snmp v2c | SNMP version 1 or 2c in use
+jn syslog | No logging host
+jn ntp | No NTP server
+jn ntp auth | NTP not authenticated
+jn lo0 filter | No filter on lo0
+jn policy any | Policy permitting everything from untrust
+jn untrust services | Untrust zone allows all services in
+ar telnet | Telnet on
+ar http api | eAPI over plain HTTP
+ar nopassword | User without a password
+ar snmp community | SNMP community public, private or read-write
+ar snmp v2c | SNMP version 1 or 2c in use
+ar snmp acl | SNMP community without an access list
+ar ssh acl | SSH without an access list
+ar idle timeout | No idle timeout
+ar lockout | No lockout after failed logins
+ar password length | Password minimum under 15
+ar banner | No login banner
+ar logging | No logging host
+ar ntp | No NTP server
+ar ntp auth | NTP not authenticated
+ar accounting | No AAA accounting
+hp telnet | Telnet on
+hp http | HTTP management on
+hp snmp community | SNMP community public, private or read-write
+hp snmp v2c | SNMP version 1 or 2c in use
+hp lockout | No lockout after failed logins
+hp password length | Password minimum under 15
+hp timeout | Session timeout over 10 minutes
+hp banner | No login banner
+hp logging | No logging host
+hp ntp | No NTP server
+hp ntp auth | NTP not authenticated
+hp mgmt acl | Management not limited by address
+hp accounting | No AAA accounting
+mt telnet http | Telnet, FTP or HTTP service on
+mt api | API service on in clear
+mt service address | Management with no source limit
+mt mac server | MAC access on every interface
+mt neighbor | Neighbor discovery on every interface
+mt bandwidth | Bandwidth server on
+mt proxy | Proxy, SOCKS or UPnP on
+mt ssh | SSH strong crypto off
+mt firewall | No input firewall drop rule
+mt ipv6 firewall | No IPv6 input firewall drop rule
+mt dns | DNS open to remote requests
+mt snmp public | SNMP community public, or write access
+mt snmp addresses | SNMP community open to any address
+mt snmp v2c | SNMP version 1 or 2c in use
+mt syslog | No logging host
+mt ntp | NTP client off
+win smb1 | SMBv1 on
+win smb signing | SMB signing not required
+win llmnr | LLMNR on
+win ntlm | LAN Manager level below 5
+win lsa protection | LSA protection off
+win wdigest | WDigest stores credentials
+win credential guard | Credential Guard off
+win firewall | Windows Firewall off
+win rdp nla | RDP without network-level authentication
+win uac | UAC off
+win guest | Guest account enabled
+win password | Password policy weak
+win reversible | Reversible password encryption on
+win lockout | Account lockout weak
+win audit logon | Logon auditing incomplete
+win audit changes | Change auditing incomplete
+win defender | Defender real-time protection off
+win tls | TLS 1.0 or 1.1 on
+win ldap signing | LDAP signing not required
+win spooler | Print Spooler on
