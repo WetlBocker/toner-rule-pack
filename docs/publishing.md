@@ -2,7 +2,8 @@
 
 1. A pull request changes the rules and raises `version` in `rules/pack.yaml`: the day, such as `'2027.01.15'`, or `'2027.01.15.1'` for a second one that day.
 2. The checks pass, and it is merged.
-3. The **Release** workflow starts by itself and waits for approval. Approving it signs the rules and publishes them as a release. It can also be started by hand, under Actions.
+3. The **Release** workflow starts by itself and waits for approval. Approving it signs the rules and publishes them as a release. When something else is merged
+   meanwhile, that run is cancelled and a new one waits, with both changes in it. It can also be started by hand, under Actions.
 4. Toner finds them before its next scan, once a day unless Settings > Scanning there says otherwise.
 
 Nothing is published while `version` is one that was published before, and Toner refuses rules that are older than those it had. To take back a release,
