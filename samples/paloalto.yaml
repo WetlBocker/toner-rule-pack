@@ -1026,3 +1026,82 @@
        <snmp-setting><access-setting><version><v3/></version></access-setting></snmp-setting></system>
      </deviceconfig></entry></devices>
     </config>
+
+- rule: pa ssh ciphers
+  answer: WARN
+  finding: 'no SSH service profile for management: every cipher is allowed'
+  config: |-
+    <config version="11.1.0">
+     <devices><entry name="localhost.localdomain">
+      <deviceconfig><system>
+       <service><disable-telnet>yes</disable-telnet></service>
+      </system></deviceconfig>
+     </entry></devices>
+    </config>
+
+- rule: pa ssh ciphers
+  answer: WARN
+  finding: 'no SSH service profile for management: every cipher is allowed'
+  config: |-
+    <config version="11.1.0">
+     <devices><entry name="localhost.localdomain">
+      <deviceconfig><system>
+       <ssh>
+        <profiles><mgmt-profiles><server-profiles><entry name="strong"><ciphers><member>aes256-gcm</member></ciphers></entry></server-profiles></mgmt-profiles></profiles>
+       </ssh>
+      </system></deviceconfig>
+     </entry></devices>
+    </config>
+
+- rule: pa ssh ciphers
+  answer: WARN
+  finding: 'SSH service profile strong: no ciphers chosen, every cipher is allowed'
+  config: |-
+    <config version="11.1.0">
+     <devices><entry name="localhost.localdomain">
+      <deviceconfig><system>
+       <ssh>
+        <mgmt><server-profile>strong</server-profile></mgmt>
+        <profiles><mgmt-profiles><server-profiles><entry name="strong"><session-rekey><interval>3600</interval></session-rekey></entry></server-profiles></mgmt-profiles></profiles>
+       </ssh>
+      </system></deviceconfig>
+     </entry></devices>
+    </config>
+
+- rule: pa ssh ciphers
+  answer: WARN
+  finding: 'no SSH service profile for management: every cipher is allowed'
+  config: |-
+    <config version="11.1.0">
+     <devices><entry name="localhost.localdomain">
+      <deviceconfig><system>
+       <service><disable-ssh>yes</disable-ssh></service>
+      </system></deviceconfig>
+      <network><profiles><interface-management-profile><entry name="inside"><ssh>yes</ssh></entry></interface-management-profile></profiles></network>
+     </entry></devices>
+    </config>
+
+- rule: pa ssh ciphers
+  answer: OK
+  config: |-
+    <config version="11.1.0">
+     <devices><entry name="localhost.localdomain">
+      <deviceconfig><system>
+       <ssh>
+        <mgmt><server-profile>strong</server-profile></mgmt>
+        <profiles><mgmt-profiles><server-profiles><entry name="strong"><ciphers><member>aes256-ctr</member><member>aes256-gcm</member></ciphers></entry></server-profiles></mgmt-profiles></profiles>
+       </ssh>
+      </system></deviceconfig>
+     </entry></devices>
+    </config>
+
+- rule: pa ssh ciphers
+  answer: OK
+  config: |-
+    <config version="11.1.0">
+     <devices><entry name="localhost.localdomain">
+      <deviceconfig><system>
+       <service><disable-ssh>yes</disable-ssh></service>
+      </system></deviceconfig>
+     </entry></devices>
+    </config>

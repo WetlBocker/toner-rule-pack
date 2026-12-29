@@ -16,22 +16,31 @@ sources:                    # the vendor's own pages, named by the rules below
     url: https://docs.paloaltonetworks.com/best-practices/security-policy-best-practices/security-policy-best-practices/deploy-security-policy-best-practices/security-policy-rule-best-practices
   device-setup:
     title: 'PAN-OS Help: Device > Setup > Management'
-    url: https://docs.paloaltonetworks.com/ngfw/help/10-2/device/device-setup-management
+    url: https://docs.paloaltonetworks.com/ngfw/help/12-1/device/device-setup-management
   services:
     title: 'PAN-OS Help: Global Services Settings'
-    url: https://docs.paloaltonetworks.com/pan-os/10-1/pan-os-web-interface-help/device/device-setup-services/global-services-settings
+    url: https://docs.paloaltonetworks.com/ngfw/help/12-1/device/device-setup-services/global-services-settings
   tls-profile:
     title: 'Configure an SSL/TLS Service Profile'
-    url: https://docs.paloaltonetworks.com/pan-os/11-1/pan-os-admin/certificate-management/configure-an-ssltls-service-profile
+    url: https://docs.paloaltonetworks.com/ngfw/administration/certificate-management/configure-ssl-tls-service-profile
   syslog:
     title: 'Configure Syslog Monitoring'
     url: https://docs.paloaltonetworks.com/ngfw/administration/monitoring/use-syslog-for-monitoring/configure-syslog-monitoring
+  ssh-profile:
+    title: 'Configure an SSH Service Profile'
+    url: https://docs.paloaltonetworks.com/ngfw/administration/certificate-management/configure-ssh-service-profile
+  ssh-options:
+    title: 'Refresh SSH Keys and Configure Key Options for Management Interface Connection'
+    url: https://docs.paloaltonetworks.com/ngfw/pan-os-cli-quick-start/get-started-with-the-cli/refresh-ssh-keys-mgt-port-connection
+  snmp-statistics:
+    title: 'Monitor Statistics Using SNMP'
+    url: https://docs.paloaltonetworks.com/ngfw/administration/monitoring/snmp-monitoring-and-traps/monitor-statistics-using-snmp
   snmp-traps:
     title: 'Forward Traps to an SNMP Manager'
-    url: https://docs.paloaltonetworks.com/pan-os/11-1/pan-os-admin/monitoring/snmp-monitoring-and-traps/forward-traps-to-an-snmp-manager
+    url: https://docs.paloaltonetworks.com/ngfw/administration/monitoring/snmp-monitoring-and-traps/forward-traps-to-an-snmp-manager
   ldap:
     title: 'PAN-OS Help: Device > Server Profiles > LDAP'
-    url: https://docs.paloaltonetworks.com/pan-os/11-1/pan-os-web-interface-help/device/device-server-profiles-ldap
+    url: https://docs.paloaltonetworks.com/ngfw/help/12-1/device/device-server-profiles-ldap
 
 rules:
 - id: pa telnet http
@@ -145,7 +154,7 @@ rules:
   severity: FAIL
   why: 'public and private are the first communities that are tried.'
   fix: 'Change the community under Device > Setup > Operations > SNMP Setup, or move to V3.'
-  links: [admin-access]
+  links: [snmp-statistics, admin-access]
   plain:
     problem: 'Devices that can be read or changed with a well-known password'
     meaning: 'Anyone on the network can try it.'
@@ -238,3 +247,15 @@ rules:
   fix: 'Set Transport to SSL in the syslog server profile.'
   links: [syslog]
   script: syslog_udp
+
+- id: pa ssh ciphers
+  name: 'SSH with every cipher allowed'
+  severity: WARN
+  why: 'Without an SSH service profile the firewall also accepts old, weak ciphers and key exchanges for administrators.'
+  fix: >-
+    Add a Management - Server profile under Device > Certificate Management > SSH Service Profile with the ciphers aes256-ctr and aes256-gcm,
+    KEX ecdh-sha2-nistp256, 384 and 521, and MAC hmac-sha2-256 and 512. Choose it under Device > Setup > Management > SSH Management Profiles
+    Settings, commit, and run set ssh service-restart mgmt. An old SSH program may no longer connect, so keep the web interface open.
+  links: [ssh-profile, ssh-options, admin-access]
+  added: '2026.12.29.1'
+  script: ssh_ciphers

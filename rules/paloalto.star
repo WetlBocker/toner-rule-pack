@@ -63,6 +63,17 @@ def tls():
     return "profile %s: min-version %s" % (profile, lowest) if lowest in ("tls1-0", "tls1-1") else None
 
 
+def ssh_ciphers():
+    if text(SYSTEM + "service/disable-ssh") == "yes" and not any([yes(p, "ssh") for p in profiles()]):
+        return None
+    profile = text(SYSTEM + "ssh/mgmt/server-profile")
+    if not profile:
+        return "no SSH service profile for management: every cipher is allowed"
+    if not find(SYSTEM + "ssh/profiles/mgmt-profiles/server-profiles/entry[@name='%s']/ciphers/*" % profile):
+        return "SSH service profile %s: no ciphers chosen, every cipher is allowed" % profile
+    return None
+
+
 def forwarded(log):
     return find(".//log-settings/%s//send-syslog/member" % log) or filled(".//deviceconfig/system//panorama-server")
 

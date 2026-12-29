@@ -1,6 +1,6 @@
 # Toner's hardening rules
 
-What [Toner](https://github.com/WetlBocker/toner) looks for when it reads a device's configuration: 162 rules for Cisco (IOS, IOS XE,
+What [Toner](https://github.com/WetlBocker/toner) looks for when it reads a device's configuration: more than 160 rules for Cisco (IOS, IOS XE,
 NX-OS, ASA), FortiGate, Palo Alto, Juniper, Arista, HPE Aruba, MikroTik and Windows. Each has a reason, a fix and the vendor's own page.
 
 They are kept here so that they can be updated without a new Toner. A release is one signed file, `toner-rules.json`. Toner brings a copy

@@ -82,6 +82,7 @@ pa config log | Config logs not forwarded
 pa snmp trap | SNMP traps on v2c
 pa ldap ssl | LDAP without SSL
 pa syslog udp | Syslog over UDP
+pa ssh ciphers | SSH with every cipher allowed
 jn telnet http | Telnet or HTTP management on
 jn services | Legacy services on
 jn ssh root | Root login over SSH allowed
