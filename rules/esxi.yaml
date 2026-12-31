@@ -1,0 +1,167 @@
+# VMware ESXi. See docs/rules.md for what each line means. These read a host's settings from its vCenter, not a backup.
+vendor: esxi
+name: 'VMware ESXi'
+config: 'ESXi settings'
+format: settings
+
+sources:                    # the vendor's own pages, named by the rules below
+  scg-8:
+    title: 'VMware vSphere Security Configuration Guide 8'
+    url: https://github.com/vmware/vcf-security-and-compliance-guidelines/tree/main/security-configuration-hardening-guide/vsphere/8.0
+  scg-9:
+    title: 'VMware Cloud Foundation Security Configuration Guide 9.1'
+    url: https://github.com/vmware/vcf-security-and-compliance-guidelines/tree/main/security-configuration-hardening-guide/cloud-foundation/9.1
+  ad-defaults:
+    title: 'Secure Default Settings for ESXi Active Directory integration'
+    url: https://knowledge.broadcom.com/external/article/369707/
+
+rules:
+- id: esx ssh
+  name: 'SSH on'
+  severity: WARN
+  why: 'SSH gives full control of the host and everything on it. Ransomware groups use it to encrypt all virtual machines at once.'
+  fix: 'Host > Configure > Services > SSH: stop it, and set the startup policy to Start and stop manually. Start it only while it is needed.'
+  links: [scg-8, scg-9]
+  added: '2026.12.31'
+  script: ssh
+
+- id: esx shell
+  name: 'ESXi Shell on'
+  severity: WARN
+  why: 'It gives full control of the host to whoever is at its screen or its remote management card.'
+  fix: 'Host > Configure > Services > ESXi Shell: stop it, and set the startup policy to Start and stop manually.'
+  links: [scg-8, scg-9]
+  added: '2026.12.31'
+  script: shell
+
+- id: esx lockdown
+  name: 'Lockdown mode off'
+  severity: WARN
+  why: 'Anyone with a login of the host can change it directly, past vCenter''s permissions and its record of who did what.'
+  fix: 'Host > Configure > Security Profile > Lockdown Mode: Normal. First add the accounts that need the host itself, such as a backup''s, as exception users, and make sure vCenter works: without it only the console is left.'
+  links: [scg-8, scg-9]
+  added: '2026.12.31'
+  script: lockdown
+
+- id: esx shell timeout
+  name: 'SSH and Shell without a time limit'
+  severity: WARN
+  why: 'SSH that was started for a moment stays on for months, and a session that was left open can be used by someone else.'
+  fix: 'Host > Configure > Advanced System Settings: UserVars.ESXiShellTimeOut 600 and UserVars.ESXiShellInteractiveTimeOut 900.'
+  links: [scg-8, scg-9]
+  added: '2026.12.31'
+  script: shell_timeout
+
+- id: esx lockout
+  name: 'Weak account lockout'
+  severity: WARN
+  why: 'Without a lockout, passwords can be guessed without end.'
+  fix: 'Host > Configure > Advanced System Settings: Security.AccountLockFailures 5 and Security.AccountUnlockTime 900.'
+  links: [scg-8, scg-9]
+  added: '2026.12.31'
+  script: lockout
+
+- id: esx password
+  name: 'Password minimum under 15'
+  severity: WARN
+  why: 'Short passwords are guessed quickly.'
+  fix: 'Host > Configure > Advanced System Settings: in Security.PasswordQualityControl set min=disabled,disabled,disabled,disabled,15 (it is 7 at first), or from 9.1 minlen=15 in Security.PasswordQualityControlPwquality.'
+  links: [scg-8, scg-9]
+  added: '2026.12.31'
+  script: password_length
+
+- id: esx syslog
+  name: 'No logging host'
+  severity: WARN
+  why: 'Messages kept only on the device are gone when it fails, and can be cleared by whoever gets in.'
+  fix: 'Host > Configure > Advanced System Settings: Syslog.global.logHost, such as ssl://log.example.com:6514.'
+  links: [scg-8, scg-9]
+  added: '2026.12.31'
+  script: syslog
+
+- id: esx ntp
+  name: 'Clock not synchronized'
+  severity: WARN
+  why: 'With a wrong clock, sign-ins and certificates fail, and logs can''t be put in order after an incident.'
+  fix: 'Host > Configure > Time Configuration: add an NTP server, and let the service start and stop with the host.'
+  links: [scg-8, scg-9]
+  added: '2026.12.31'
+  script: time
+
+- id: esx mob
+  name: 'Managed Object Browser on'
+  severity: WARN
+  why: 'It is a tool for developers that shows and changes the host''s inner settings from a browser.'
+  fix: 'Host > Configure > Advanced System Settings: Config.HostAgent.plugins.solo.enableMob false.'
+  links: [scg-8, scg-9]
+  added: '2026.12.31'
+  script: mob
+
+- id: esx admins group
+  name: 'Domain group becomes administrator by its name'
+  severity: FAIL
+  why: 'Whoever can make a domain group with the right name, ESX Admins at first, controls the host. Ransomware groups have done so (CVE-2024-37085).'
+  fix: 'Host > Configure > Advanced System Settings: Config.HostAgent.plugins.hostsvc.esxAdminsGroupAutoAdd false, and give the domain''s administrators a role in vCenter instead.'
+  links: [ad-defaults, scg-9]
+  plain:
+    problem: 'A domain group can take over the virtualization host'
+    meaning: 'An attacker in the domain could control all virtual machines.'
+  added: '2026.12.31'
+  script: domain_admins
+
+- id: esx slp
+  name: 'SLP service on'
+  severity: WARN
+  why: 'It is off unless someone turns it on, and hardly anything needs it. Ransomware has come in through its flaws.'
+  fix: 'Host > Configure > Services > slpd: stop it, and set the startup policy to Start and stop manually.'
+  links: [scg-8]
+  added: '2026.12.31'
+  script: slp
+
+- id: esx snmp
+  name: 'SNMP community public or private'
+  severity: FAIL
+  why: 'public and private are the first communities that are tried.'
+  fix: 'esxcli system snmp set --communities with a name that is hard to guess, or better version 3 with a user. Change it in Toner too.'
+  links: [scg-9]
+  plain:
+    problem: 'Devices that can be read or changed with a well-known password'
+    meaning: 'Anyone on the network can try it.'
+  added: '2026.12.31'
+  script: snmp
+
+- id: esx firewall
+  name: 'Firewall lets everything in'
+  severity: WARN
+  why: 'Services that nobody thought of can be reached from the network.'
+  fix: 'esxcli network firewall set --default-action false. Check first that the services in use have a rule of their own.'
+  links: [scg-8, scg-9]
+  added: '2026.12.31'
+  script: firewall
+
+- id: esx mgmt access
+  name: 'Management not limited by address'
+  severity: WARN
+  why: 'Every address that reaches it can try to sign in, or to use a flaw that isn''t patched yet.'
+  fix: 'Host > Configure > Firewall > the service > Edit: allow only the networks of vCenter, the other hosts and the administrators. A wrong list cuts off the host.'
+  links: [scg-8, scg-9]
+  added: '2026.12.31'
+  script: any_address
+
+- id: esx promiscuous
+  name: 'Promiscuous mode accepted'
+  severity: WARN
+  why: 'A virtual machine can read what the others on the same port group send.'
+  fix: 'Host > Configure > Virtual switches > the switch or port group > Edit > Security > Promiscuous mode: Reject. Leave it for a network sensor that needs it.'
+  links: [scg-8, scg-9]
+  added: '2026.12.31'
+  script: promiscuous
+
+- id: esx forged mac
+  name: 'Forged addresses accepted'
+  severity: WARN
+  why: 'A virtual machine can pass itself off as another device on the network.'
+  fix: 'Host > Configure > Virtual switches > the switch or port group > Edit > Security: MAC address changes and Forged transmits Reject; a new standard switch accepts both. Leave them for clusters and virtual firewalls that share an address.'
+  links: [scg-8, scg-9]
+  added: '2026.12.31'
+  script: forged

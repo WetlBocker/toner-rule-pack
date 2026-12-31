@@ -1,0 +1,155 @@
+# UniFi. See docs/rules.md for what each line means. These read a console's settings, not a backup.
+vendor: unifi
+name: 'UniFi'
+config: 'UniFi settings'
+format: settings
+
+sources:                    # the vendor's own pages, named by the rules below
+  wifi:
+    title: 'UniFi WiFi SSID and AP Settings Overview'
+    url: https://help.ui.com/hc/en-us/articles/32065480092951
+  pci:
+    title: 'Ubiquiti UniFi PCI Compliance'
+    url: https://help.ui.com/hc/en-us/articles/32734956721943-Ubiquiti-UniFi-PCI-Compliance
+  ssh:
+    title: 'Connecting to UniFi with Debug Tools & SSH'
+    url: https://help.ui.com/hc/en-us/articles/204909374-Connecting-to-UniFi-with-Debug-Tools-SSH
+  upnp:
+    title: 'UniFi Gateway - UPnP'
+    url: https://help.ui.com/hc/en-us/articles/12648697125783-UniFi-Gateway-UPnP
+  ips:
+    title: 'UniFi Gateway - Intrusion Detection and Prevention (IDS/IPS)'
+    url: https://help.ui.com/hc/en-us/articles/360006893234
+  snmp:
+    title: 'SNMP Monitoring in UniFi Network'
+    url: https://help.ui.com/hc/en-us/articles/33502980942615-SNMP-Monitoring-in-UniFi-Network
+  logs:
+    title: 'UniFi System Logs & SIEM Integration'
+    url: https://help.ui.com/hc/en-us/articles/33349041044119
+  forwarding:
+    title: 'UniFi Gateway - Port Forwarding'
+    url: https://help.ui.com/hc/en-us/articles/235723207-UniFi-Gateway-Port-Forwarding
+  l2tp:
+    title: 'UniFi Gateway - L2TP VPN Server'
+    url: https://help.ui.com/hc/en-us/articles/12594825307927-UniFi-Gateway-L2TP-VPN-Server
+
+rules:
+- id: uf open wifi
+  name: 'Open Wi-Fi network'
+  severity: FAIL
+  why: 'Anyone nearby can join, and read what others send without encryption.'
+  fix: 'Settings > WiFi > the network > Security Protocol: WPA2/WPA3. For guests, turn on Enhanced Open (OWE), which encrypts without a password.'
+  links: [wifi]
+  plain:
+    problem: 'A Wi-Fi network without a password'
+    meaning: 'Anyone nearby can join it and read along.'
+  added: '2026.12.31'
+  script: open_wifi
+
+- id: uf old wifi
+  name: 'Outdated Wi-Fi encryption'
+  severity: FAIL
+  why: 'WEP is broken in minutes. WPA1 and TKIP are outdated and have known weaknesses.'
+  fix: 'Settings > WiFi > the network > Security Protocol: WPA2/WPA3, or WPA2 for old devices. Devices that know only WEP or WPA1 can''t join any more.'
+  links: [wifi, pci]
+  plain:
+    problem: 'Outdated Wi-Fi encryption'
+    meaning: 'Someone nearby can break into the wireless network.'
+  added: '2026.12.31'
+  script: old_wifi
+
+- id: uf wifi password
+  name: 'Short Wi-Fi password'
+  severity: WARN
+  why: 'Someone nearby can record a device joining a WPA2 network and guess the password at home, as fast as they like. A short one is found soon.'
+  fix: 'Settings > WiFi > the network > Password: at least 12 characters, better a longer phrase. Every device has to be given the new one.'
+  links: [pci]
+  added: '2026.12.31'
+  script: short_password
+
+- id: uf pmf
+  name: 'Protected Management Frames disabled'
+  severity: WARN
+  why: 'Anyone nearby can send messages that throw devices off the Wi-Fi.'
+  fix: 'Settings > WiFi > the network > PMF: Optional. Keep a separate network for old devices that can''t join with it.'
+  links: [wifi]
+  added: '2026.12.31'
+  script: pmf
+
+- id: uf upnp
+  name: 'UPnP on'
+  severity: WARN
+  why: 'Any device or program inside can open ports to the internet by itself, and nobody is asked.'
+  fix: 'Turn UPnP off in the internet settings of the gateway, and add the port forwards that are needed by hand.'
+  links: [upnp]
+  added: '2026.12.31'
+  script: upnp
+
+- id: uf ips
+  name: 'Intrusion prevention off'
+  severity: WARN
+  why: 'The gateway doesn''t look for known attacks in what passes through it.'
+  fix: 'Settings > CyberSecure > Protection > Intrusion Prevention, and pick the networks. It takes processor time: the fastest internet lines can get slower.'
+  links: [ips]
+  added: '2026.12.31'
+  script: ips
+
+- id: uf ssh
+  name: 'SSH to UniFi devices on'
+  severity: WARN
+  why: 'All access points and switches of the site share one SSH login. Ubiquiti doesn''t recommend SSH unless its support asks for it.'
+  fix: 'UniFi Devices > Device Updates and Settings > Device SSH Settings: untick Device SSH Authentication. Leave it on where a tool, such as a backup, signs in over SSH.'
+  links: [ssh]
+  added: '2026.12.31'
+  script: ssh
+
+- id: uf snmp community
+  name: 'SNMP community public or private'
+  severity: FAIL
+  why: 'public and private are the first communities that are tried.'
+  fix: 'Settings > CyberSecure > Traffic Logging > SNMP: another community, or better version 3 with a user name and password. Change it in the monitoring too.'
+  links: [snmp]
+  plain:
+    problem: 'Devices that can be read or changed with a well-known password'
+    meaning: 'Anyone on the network can try it.'
+  added: '2026.12.31'
+  script: snmp_community
+
+- id: uf snmp version
+  name: 'SNMP version 1 or 2c in use'
+  severity: WARN
+  why: 'Versions 1 and 2c send the community and all the answers in clear text.'
+  fix: 'Settings > CyberSecure > Traffic Logging > SNMP: turn on version 3 with a user name and password, move the monitoring to it, then turn version 1 and 2c off.'
+  links: [snmp]
+  added: '2026.12.31'
+  script: snmp_version
+
+- id: uf syslog
+  name: 'No logging host'
+  severity: WARN
+  why: 'Messages kept only on the device are gone when it fails, and can be cleared by whoever gets in.'
+  fix: 'Integration > System Logging / SIEM: choose SIEM Server and give the address and port of the log server.'
+  links: [logs, pci]
+  added: '2026.12.31'
+  script: syslog
+
+- id: uf forward
+  name: 'Remote access forwarded from the internet'
+  severity: FAIL
+  why: 'Remote Desktop, SSH and the like are tried with stolen and guessed passwords all day when the whole internet can reach them.'
+  fix: 'Remove the port forward and use a VPN, or limit it: Settings > Policy Engine > Port Forwarding > the entry > From.'
+  links: [forwarding]
+  plain:
+    problem: 'A computer inside can be reached from the internet'
+    meaning: 'Attackers can try passwords on it at any time.'
+  added: '2026.12.31'
+  script: forwards
+
+- id: uf l2tp
+  name: 'L2TP VPN server on'
+  severity: WARN
+  why: 'Ubiquiti calls L2TP less secure than Teleport and WireGuard. Everyone shares one key.'
+  fix: 'Settings > VPN: set up WireGuard or Teleport for the people who use it, then remove the L2TP server.'
+  links: [l2tp]
+  added: '2026.12.31'
+  script: l2tp
