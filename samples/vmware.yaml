@@ -1,0 +1,344 @@
+# VMware vCenter: what each rule answers for a configuration. Every rule has one that breaks it and one that keeps it; see docs/rules.md.
+
+- rule: vc ssh
+  answer: WARN
+  finding: 'SSH and the Bash shell are on'
+  config: |-
+    {
+     "appliance": {
+      "ssh": true,
+      "shell": true
+     }
+    }
+
+- rule: vc ssh
+  answer: WARN
+  finding: 'SSH is on'
+  config: |-
+    {
+     "appliance": {
+      "ssh": true,
+      "shell": false
+     }
+    }
+
+- rule: vc ssh
+  answer: WARN
+  finding: 'the Bash shell is on'
+  config: |-
+    {
+     "appliance": {
+      "ssh": false,
+      "shell": true
+     }
+    }
+
+- rule: vc ssh
+  answer: OK
+  config: |-
+    {
+     "appliance": {
+      "ssh": false,
+      "shell": false
+     }
+    }
+
+- rule: vc ssh
+  answer: N/A
+  finding: 'Toner could not read this setting from vCenter with this account.'
+  config: |-
+    {
+     "appliance": {
+      "shell": false
+     }
+    }
+
+- rule: vc ssh
+  answer: N/A
+  finding: 'Toner could not read this setting from vCenter with this account.'
+  config: |-
+    {}
+
+- rule: vc syslog
+  answer: WARN
+  finding: 'no syslog server is set'
+  config: |-
+    {
+     "appliance": {
+      "syslog": 0
+     }
+    }
+
+- rule: vc syslog
+  answer: OK
+  config: |-
+    {
+     "appliance": {
+      "syslog": 2
+     }
+    }
+
+- rule: vc syslog
+  answer: N/A
+  finding: 'Toner could not read this setting from vCenter with this account.'
+  config: |-
+    {
+     "appliance": {}
+    }
+
+- rule: vc ntp
+  answer: WARN
+  finding: 'time synchronization is off'
+  config: |-
+    {
+     "appliance": {
+      "time": "DISABLED",
+      "ntp": 0
+     }
+    }
+
+- rule: vc ntp
+  answer: WARN
+  finding: 'no NTP server is set'
+  config: |-
+    {
+     "appliance": {
+      "time": "NTP",
+      "ntp": 0
+     }
+    }
+
+- rule: vc ntp
+  answer: OK
+  config: |-
+    {
+     "appliance": {
+      "time": "NTP",
+      "ntp": 2
+     }
+    }
+
+- rule: vc ntp
+  answer: OK
+  config: |-
+    {
+     "appliance": {
+      "time": "HOST",
+      "ntp": 0
+     }
+    }
+
+- rule: vc ntp
+  answer: N/A
+  finding: 'Toner could not read this setting from vCenter with this account.'
+  config: |-
+    {
+     "appliance": {
+      "time": "NTP"
+     }
+    }
+
+- rule: vc ntp
+  answer: N/A
+  finding: 'Toner could not read this setting from vCenter with this account.'
+  config: |-
+    {
+     "appliance": {}
+    }
+
+- rule: vc backup
+  answer: WARN
+  finding: 'no backup schedule is on'
+  config: |-
+    {
+     "appliance": {
+      "backups": 0
+     }
+    }
+
+- rule: vc backup
+  answer: OK
+  config: |-
+    {
+     "appliance": {
+      "backups": 1
+     }
+    }
+
+- rule: vc backup
+  answer: N/A
+  finding: 'Toner could not read this setting from vCenter with this account.'
+  config: |-
+    {
+     "appliance": {}
+    }
+
+- rule: vc tls
+  answer: WARN
+  finding: 'the TLS profile is COMPATIBLE'
+  config: |-
+    {
+     "appliance": {
+      "tls": "COMPATIBLE"
+     }
+    }
+
+- rule: vc tls
+  answer: WARN
+  finding: 'the TLS profile is COMPATIBLE-NON-FIPS'
+  config: |-
+    {
+     "appliance": {
+      "tls": "COMPATIBLE-NON-FIPS"
+     }
+    }
+
+- rule: vc tls
+  answer: OK
+  config: |-
+    {
+     "appliance": {
+      "tls": "NIST_2024"
+     }
+    }
+
+- rule: vc tls
+  answer: N/A
+  finding: 'This version of vCenter has no TLS profiles, or Toner could not read them.'
+  config: |-
+    {
+     "appliance": {
+      "ssh": false
+     }
+    }
+
+- rule: vc mgmt access
+  answer: WARN
+  finding: 'the appliance''s firewall has no rules: any address may connect'
+  config: |-
+    {
+     "appliance": {
+      "firewall": 0
+     }
+    }
+
+- rule: vc mgmt access
+  answer: OK
+  config: |-
+    {
+     "appliance": {
+      "firewall": 3
+     }
+    }
+
+- rule: vc mgmt access
+  answer: N/A
+  finding: 'Toner could not read this setting from vCenter with this account.'
+  config: |-
+    {
+     "appliance": {}
+    }
+
+- rule: vc promiscuous
+  answer: WARN
+  finding: '1 of 2 distributed port groups accept promiscuous mode: Sensor'
+  config: |-
+    {
+     "groups": [
+      {
+       "name": "Servers",
+       "promiscuous": false,
+       "mac": false,
+       "forged": false
+      },
+      {
+       "name": "Sensor",
+       "promiscuous": true,
+       "mac": false,
+       "forged": false
+      }
+     ]
+    }
+
+- rule: vc promiscuous
+  answer: OK
+  config: |-
+    {
+     "groups": [
+      {
+       "name": "Servers",
+       "promiscuous": false,
+       "mac": false,
+       "forged": true
+      }
+     ]
+    }
+
+- rule: vc promiscuous
+  answer: N/A
+  finding: 'Does not apply to this platform.'
+  config: |-
+    {
+     "groups": []
+    }
+
+- rule: vc promiscuous
+  answer: N/A
+  finding: 'Toner could not read this setting from vCenter with this account.'
+  config: |-
+    {}
+
+- rule: vc forged mac
+  answer: WARN
+  finding: '1 of 2 distributed port groups accept forged transmits or MAC address changes: Cluster'
+  config: |-
+    {
+     "groups": [
+      {
+       "name": "Cluster",
+       "promiscuous": false,
+       "mac": true,
+       "forged": false
+      },
+      {
+       "name": "Sensor",
+       "promiscuous": true,
+       "mac": false,
+       "forged": false
+      }
+     ]
+    }
+
+- rule: vc forged mac
+  answer: OK
+  config: |-
+    {
+     "groups": [
+      {
+       "name": "Servers",
+       "promiscuous": false,
+       "mac": false,
+       "forged": false
+      }
+     ]
+    }
+
+- rule: vc forged mac
+  answer: N/A
+  finding: 'Toner could not read this setting from vCenter with this account.'
+  config: |-
+    {
+     "groups": [
+      {
+       "name": "Servers"
+      }
+     ]
+    }
+
+- rule: vc forged mac
+  answer: N/A
+  finding: 'Does not apply to this platform.'
+  config: |-
+    {
+     "groups": []
+    }

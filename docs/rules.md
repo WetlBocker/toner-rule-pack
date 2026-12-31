@@ -21,7 +21,7 @@ A rule is an entry in `rules/<vendor>.yaml`:
 
 | Line | What it has to be |
 |---|---|
-| `id` | Short, lower case, unique across all vendors. It starts with the vendor's letters (`fg`, `pa`, `jn`, `ar`, `hp`, `mt`, `win`; Cisco has none). Never shown |
+| `id` | Short, lower case, unique across all vendors. It starts with the vendor's letters (`fg`, `pa`, `jn`, `ar`, `hp`, `mt`, `uf`, `vc`, `esx`, `win`; Cisco has none). Never shown |
 | `name` | What is wrong, as a person would say it, in a few words. Shown in results, reports and Settings |
 | `severity` | `FAIL` when it lets someone in or gives a password away by itself. `WARN` when it makes that easier, or hides that it happened |
 | `platforms` | Cisco: `cisco_ios`, `cisco_xe`, `cisco_nxos`, `cisco_asa`. Aruba: `aruba_aoscx`, `aruba_osswitch`. The others have one platform |

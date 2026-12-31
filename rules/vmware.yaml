@@ -1,0 +1,89 @@
+# VMware vCenter. See docs/rules.md for what each line means. These read its settings, not a backup.
+vendor: vmware
+name: 'VMware vCenter'
+config: 'vCenter settings'
+format: settings
+
+sources:                    # the vendor's own pages, named by the rules below
+  scg-8:
+    title: 'VMware vSphere Security Configuration Guide 8'
+    url: https://github.com/vmware/vcf-security-and-compliance-guidelines/tree/main/security-configuration-hardening-guide/vsphere/8.0
+  scg-9:
+    title: 'VMware Cloud Foundation Security Configuration Guide 9.1'
+    url: https://github.com/vmware/vcf-security-and-compliance-guidelines/tree/main/security-configuration-hardening-guide/cloud-foundation/9.1
+  tls-profiles:
+    title: 'Configure vCenter TLS Profiles to Disable Weak Cipher Suites'
+    url: https://knowledge.broadcom.com/external/article/377237
+
+rules:
+- id: vc ssh
+  name: 'SSH or Bash shell on'
+  severity: WARN
+  why: 'Either gives full control of vCenter, and with it of every host and virtual machine.'
+  fix: 'https://<vcenter>:5480 > Access > Edit: turn off SSH Login and Bash Shell. Turn them on only while they are needed.'
+  links: [scg-8, scg-9]
+  added: '2026.12.31'
+  script: shells
+
+- id: vc syslog
+  name: 'No logging host'
+  severity: WARN
+  why: 'Messages kept only on the device are gone when it fails, and can be cleared by whoever gets in.'
+  fix: 'https://<vcenter>:5480 > Syslog > Configure: the address, protocol and port of the log server.'
+  links: [scg-8, scg-9]
+  added: '2026.12.31'
+  script: syslog
+
+- id: vc ntp
+  name: 'Clock not synchronized'
+  severity: WARN
+  why: 'With a wrong clock, sign-ins and certificates fail, and logs can''t be put in order after an incident.'
+  fix: 'https://<vcenter>:5480 > Time > Time Synchronization > Edit: NTP, with the servers the hosts use.'
+  links: [scg-8, scg-9]
+  added: '2026.12.31'
+  script: time
+
+- id: vc backup
+  name: 'No scheduled backup of vCenter'
+  severity: WARN
+  why: 'After an attack or a failure, vCenter with its permissions, networks and clusters has to be set up again by hand.'
+  fix: 'https://<vcenter>:5480 > Backup > Configure: a schedule to a server that vCenter''s administrators can''t clear. Switch this rule off when another product makes the backups.'
+  links: [scg-8]
+  added: '2026.12.31'
+  script: backup
+
+- id: vc tls
+  name: 'TLS profile allows old ciphers'
+  severity: WARN
+  why: 'The default profile still accepts older cipher suites, for the sake of old programs.'
+  fix: 'Set the TLS profile NIST_2024 as the KB describes (8.0 U3 and later), then restart the services. Check backup and monitoring programs first, and Auto Deploy, which doesn''t support it.'
+  links: [tls-profiles, scg-8, scg-9]
+  added: '2026.12.31'
+  script: tls
+
+- id: vc mgmt access
+  name: 'Management not limited by address'
+  severity: WARN
+  why: 'Every address that reaches it can try to sign in, or to use a flaw that isn''t patched yet.'
+  fix: 'https://<vcenter>:5480 > Firewall: first a rule that accepts the networks of the administrators, the hosts and the programs that use vCenter, then one that rejects the rest. The wrong order cuts you off.'
+  links: [scg-8, scg-9]
+  added: '2026.12.31'
+  script: firewall
+
+- id: vc promiscuous
+  name: 'Promiscuous mode accepted'
+  severity: WARN
+  why: 'A virtual machine can read what the others on the same port group send.'
+  fix: 'Networking > the distributed port group > Edit Settings > Security > Promiscuous mode: Reject. Leave it for a network sensor that needs it.'
+  links: [scg-8, scg-9]
+  added: '2026.12.31'
+  script: promiscuous
+
+- id: vc forged mac
+  name: 'Forged addresses accepted'
+  severity: WARN
+  why: 'A virtual machine can pass itself off as another device on the network.'
+  fix: 'Networking > the distributed port group > Edit Settings > Security: MAC address changes and Forged transmits Reject. Leave them for clusters and virtual firewalls that share an address.'
+  links: [scg-8, scg-9]
+  added: '2026.12.31'
+  script: forged

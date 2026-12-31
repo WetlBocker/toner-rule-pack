@@ -165,3 +165,39 @@ win defender | Defender real-time protection off
 win tls | TLS 1.0 or 1.1 on
 win ldap signing | LDAP signing not required
 win spooler | Print Spooler on
+uf open wifi | Open Wi-Fi network
+uf old wifi | Outdated Wi-Fi encryption
+uf wifi password | Short Wi-Fi password
+uf pmf | Protected Management Frames disabled
+uf upnp | UPnP on
+uf ips | Intrusion prevention off
+uf ssh | SSH to UniFi devices on
+uf snmp community | SNMP community public or private
+uf snmp version | SNMP version 1 or 2c in use
+uf syslog | No logging host
+uf forward | Remote access forwarded from the internet
+uf l2tp | L2TP VPN server on
+vc ssh | SSH or Bash shell on
+vc syslog | No logging host
+vc ntp | Clock not synchronized
+vc backup | No scheduled backup of vCenter
+vc tls | TLS profile allows old ciphers
+vc mgmt access | Management not limited by address
+vc promiscuous | Promiscuous mode accepted
+vc forged mac | Forged addresses accepted
+esx ssh | SSH on
+esx shell | ESXi Shell on
+esx lockdown | Lockdown mode off
+esx shell timeout | SSH and Shell without a time limit
+esx lockout | Weak account lockout
+esx password | Password minimum under 15
+esx syslog | No logging host
+esx ntp | Clock not synchronized
+esx mob | Managed Object Browser on
+esx admins group | Domain group becomes administrator by its name
+esx slp | SLP service on
+esx snmp | SNMP community public or private
+esx firewall | Firewall lets everything in
+esx mgmt access | Management not limited by address
+esx promiscuous | Promiscuous mode accepted
+esx forged mac | Forged addresses accepted

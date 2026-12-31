@@ -83,6 +83,22 @@ RouterOS exports only what differs from the default, without users.
 
 A Windows setting that isn't in the snapshot can't be asked for: the agent has to report it first, which is a change in Toner.
 
+## `settings`: what Toner reads while it scans
+
+UniFi, vCenter and ESXi have no backup to read. Toner asks the console or vCenter for these settings (`core/livesettings.py` there, which has
+the whole list). The functions are those of `windows`. What is left out could not be read, so answer `na()` for it. Needs level 2.
+
+| `about(...)` | |
+|---|---|
+| UniFi: `sites` | An entry per site: `name`, `gateway` (whether it has one), `settings` (`ssh`, `upnp`, `ips`, `syslog`, `snmp`, `snmpv3`, `community`), `wlans` (`name`, `guest`, `security`, `wpa`, `cipher`, `wpa3`, `mixed`, `pmf`, `short`), `vpns` (`name`, `type`), `forwards` (`name`, `port`, `to`, `limited`). Only what is switched on |
+| vCenter: `appliance` | `ssh`, `shell`, `time`, `tls`, and how many there are of `syslog`, `ntp`, `backups` and `firewall` |
+| vCenter: `groups` | The distributed port groups: `name`, and whether they accept `promiscuous`, `mac` and `forged` |
+| ESXi: `options` | Advanced settings by their full name |
+| ESXi: `services` | `TSM-SSH`, `TSM`, `ntpd`, `ptpd`, `slpd`, `snmpd`: `running`, `policy` (`on` starts with the host) |
+| ESXi: the others | `lockdown`, `joined` (to a domain), `time_servers`, `incoming_blocked`, `open_to_all`, `snmp` (`on`, `communities`), `switches` (standard switches and port groups, as `groups`) |
+
+No secret is in it: `short` only says that a Wi-Fi password has fewer than 12 characters, and a community is `public`, `private` or `other`.
+
 ## Where Starlark isn't Python
 
 There is no `is`, `while`, `try`, `import`, set or generator expression. Comparisons can't be chained (`0 < x < 10`). Texts next to each other

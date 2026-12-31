@@ -1,0 +1,678 @@
+# VMware ESXi: what each rule answers for a configuration. Every rule has one that breaks it and one that keeps it; see docs/rules.md.
+
+- rule: esx ssh
+  answer: WARN
+  finding: 'SSH is running and starts with the host'
+  config: |-
+    {
+     "services": {
+      "TSM-SSH": {
+       "running": true,
+       "policy": "on"
+      }
+     }
+    }
+
+- rule: esx ssh
+  answer: WARN
+  finding: 'SSH is running'
+  config: |-
+    {
+     "services": {
+      "TSM-SSH": {
+       "running": true,
+       "policy": "off"
+      }
+     }
+    }
+
+- rule: esx ssh
+  answer: WARN
+  finding: 'SSH starts with the host'
+  config: |-
+    {
+     "services": {
+      "TSM-SSH": {
+       "running": false,
+       "policy": "on"
+      }
+     }
+    }
+
+- rule: esx ssh
+  answer: OK
+  config: |-
+    {
+     "services": {
+      "TSM-SSH": {
+       "running": false,
+       "policy": "off"
+      }
+     }
+    }
+
+- rule: esx ssh
+  answer: N/A
+  finding: 'Toner could not read this setting from vCenter with this account.'
+  config: |-
+    {}
+
+- rule: esx shell
+  answer: WARN
+  finding: 'the ESXi Shell is running'
+  config: |-
+    {
+     "services": {
+      "TSM": {
+       "running": true,
+       "policy": "off"
+      }
+     }
+    }
+
+- rule: esx shell
+  answer: OK
+  config: |-
+    {
+     "services": {
+      "TSM": {
+       "running": false,
+       "policy": "off"
+      },
+      "TSM-SSH": {
+       "running": true,
+       "policy": "on"
+      }
+     }
+    }
+
+- rule: esx shell
+  answer: N/A
+  finding: 'Toner could not read this setting from vCenter with this account.'
+  config: |-
+    {}
+
+- rule: esx lockdown
+  answer: WARN
+  finding: 'lockdown mode is off'
+  config: |-
+    {
+     "lockdown": "lockdownDisabled"
+    }
+
+- rule: esx lockdown
+  answer: OK
+  config: |-
+    {
+     "lockdown": "lockdownNormal"
+    }
+
+- rule: esx lockdown
+  answer: N/A
+  finding: 'Toner could not read this setting from vCenter with this account.'
+  config: |-
+    {}
+
+- rule: esx shell timeout
+  answer: WARN
+  finding: 'ESXiShellTimeOut is 0; ESXiShellInteractiveTimeOut is 3600'
+  config: |-
+    {
+     "options": {
+      "UserVars.ESXiShellTimeOut": 0,
+      "UserVars.ESXiShellInteractiveTimeOut": 3600
+     }
+    }
+
+- rule: esx shell timeout
+  answer: OK
+  config: |-
+    {
+     "options": {
+      "UserVars.ESXiShellTimeOut": 600,
+      "UserVars.ESXiShellInteractiveTimeOut": 900
+     }
+    }
+
+- rule: esx shell timeout
+  answer: N/A
+  finding: 'Toner could not read this setting from vCenter with this account.'
+  config: |-
+    {}
+
+- rule: esx lockout
+  answer: WARN
+  finding: 'AccountLockFailures is 0; AccountUnlockTime is 120'
+  config: |-
+    {
+     "options": {
+      "Security.AccountLockFailures": 0,
+      "Security.AccountUnlockTime": 120
+     }
+    }
+
+- rule: esx lockout
+  answer: OK
+  config: |-
+    {
+     "options": {
+      "Security.AccountLockFailures": 5,
+      "Security.AccountUnlockTime": 900
+     }
+    }
+
+- rule: esx lockout
+  answer: OK
+  config: |-
+    {
+     "options": {
+      "Security.AccountLockFailures": 3,
+      "Security.AccountUnlockTime": 0
+     }
+    }
+
+- rule: esx lockout
+  answer: N/A
+  finding: 'Toner could not read this setting from vCenter with this account.'
+  config: |-
+    {}
+
+- rule: esx password
+  answer: WARN
+  finding: 'passwords of 7 characters are accepted'
+  config: |-
+    {
+     "options": {
+      "Security.PasswordQualityControl": "retry=3 min=disabled,disabled,disabled,7,7"
+     }
+    }
+
+- rule: esx password
+  answer: WARN
+  finding: 'passwords of 7 characters are accepted'
+  config: |-
+    {
+     "options": {
+      "Security.PasswordQualityControl": "UNUSED",
+      "Security.PasswordQualityControlPwquality": "retry=3 dcredit=-1 minlen=7 difok=4"
+     }
+    }
+
+- rule: esx password
+  answer: OK
+  config: |-
+    {
+     "options": {
+      "Security.PasswordQualityControl": "similar=deny retry=3 min=disabled,disabled,disabled,disabled,15 max=64"
+     }
+    }
+
+- rule: esx password
+  answer: OK
+  config: |-
+    {
+     "options": {
+      "Security.PasswordQualityControl": "UNUSED",
+      "Security.PasswordQualityControlPwquality": "retry=3 minlen=15 enforce_for_root"
+     }
+    }
+
+- rule: esx password
+  answer: N/A
+  finding: 'Toner could not tell the shortest password from this host''s password rules.'
+  config: |-
+    {
+     "options": {
+      "Security.PasswordQualityControl": "retry=3"
+     }
+    }
+
+- rule: esx password
+  answer: N/A
+  finding: 'Toner could not read this setting from vCenter with this account.'
+  config: |-
+    {}
+
+- rule: esx syslog
+  answer: WARN
+  finding: 'Syslog.global.logHost is not set'
+  config: |-
+    {
+     "options": {
+      "Syslog.global.logHost": ""
+     }
+    }
+
+- rule: esx syslog
+  answer: OK
+  config: |-
+    {
+     "options": {
+      "Syslog.global.logHost": "ssl://log.example.com:6514"
+     }
+    }
+
+- rule: esx syslog
+  answer: N/A
+  finding: 'Toner could not read this setting from vCenter with this account.'
+  config: |-
+    {}
+
+- rule: esx ntp
+  answer: WARN
+  finding: 'the NTP service is not running; no NTP server is set'
+  config: |-
+    {
+     "services": {
+      "ntpd": {
+       "running": false,
+       "policy": "off"
+      }
+     },
+     "time_servers": 0
+    }
+
+- rule: esx ntp
+  answer: WARN
+  finding: 'no NTP server is set'
+  config: |-
+    {
+     "services": {
+      "ntpd": {
+       "running": true,
+       "policy": "on"
+      }
+     },
+     "time_servers": 0
+    }
+
+- rule: esx ntp
+  answer: OK
+  config: |-
+    {
+     "services": {
+      "ntpd": {
+       "running": true,
+       "policy": "on"
+      }
+     },
+     "time_servers": 2
+    }
+
+- rule: esx ntp
+  answer: OK
+  config: |-
+    {
+     "services": {
+      "ntpd": {
+       "running": false,
+       "policy": "off"
+      },
+      "ptpd": {
+       "running": true,
+       "policy": "on"
+      }
+     },
+     "time_servers": 0
+    }
+
+- rule: esx ntp
+  answer: N/A
+  finding: 'Toner could not read this setting from vCenter with this account.'
+  config: |-
+    {
+     "time_servers": 1
+    }
+
+- rule: esx mob
+  answer: WARN
+  finding: 'the Managed Object Browser is on'
+  config: |-
+    {
+     "options": {
+      "Config.HostAgent.plugins.solo.enableMob": true
+     }
+    }
+
+- rule: esx mob
+  answer: OK
+  config: |-
+    {
+     "options": {
+      "Config.HostAgent.plugins.solo.enableMob": false
+     }
+    }
+
+- rule: esx mob
+  answer: N/A
+  finding: 'Does not apply to this platform.'
+  config: |-
+    {
+     "options": {
+      "Config.HostAgent.plugins.hostsvc.esxAdminsGroupAutoAdd": false
+     }
+    }
+
+- rule: esx mob
+  answer: N/A
+  finding: 'Toner could not read this setting from vCenter with this account.'
+  config: |-
+    {}
+
+- rule: esx admins group
+  answer: FAIL
+  finding: 'esxAdminsGroupAutoAdd is on: a domain group becomes administrator of the host by its name alone'
+  config: |-
+    {
+     "joined": true,
+     "options": {
+      "Config.HostAgent.plugins.hostsvc.esxAdminsGroupAutoAdd": true,
+      "Config.HostAgent.plugins.hostsvc.esxAdminsGroup": "ESX Admins"
+     }
+    }
+
+- rule: esx admins group
+  answer: OK
+  config: |-
+    {
+     "joined": true,
+     "options": {
+      "Config.HostAgent.plugins.hostsvc.esxAdminsGroupAutoAdd": false,
+      "Config.HostAgent.plugins.hostsvc.esxAdminsGroup": "ESX Admins"
+     }
+    }
+
+- rule: esx admins group
+  answer: OK
+  config: |-
+    {
+     "joined": true,
+     "options": {
+      "Config.HostAgent.plugins.hostsvc.esxAdminsGroupAutoAdd": true,
+      "Config.HostAgent.plugins.hostsvc.esxAdminsGroup": ""
+     }
+    }
+
+- rule: esx admins group
+  answer: N/A
+  finding: 'Does not apply to this platform.'
+  config: |-
+    {
+     "joined": false,
+     "options": {
+      "Config.HostAgent.plugins.hostsvc.esxAdminsGroupAutoAdd": true,
+      "Config.HostAgent.plugins.hostsvc.esxAdminsGroup": "ESX Admins"
+     }
+    }
+
+- rule: esx admins group
+  answer: N/A
+  finding: 'Toner could not read this setting from vCenter with this account.'
+  config: |-
+    {
+     "joined": true
+    }
+
+- rule: esx admins group
+  answer: N/A
+  finding: 'Toner could not read this setting from vCenter with this account.'
+  config: |-
+    {
+     "options": {
+      "Config.HostAgent.plugins.hostsvc.esxAdminsGroupAutoAdd": true
+     }
+    }
+
+- rule: esx slp
+  answer: WARN
+  finding: 'the SLP service is running and starts with the host'
+  config: |-
+    {
+     "services": {
+      "slpd": {
+       "running": true,
+       "policy": "on"
+      }
+     }
+    }
+
+- rule: esx slp
+  answer: OK
+  config: |-
+    {
+     "services": {
+      "slpd": {
+       "running": false,
+       "policy": "off"
+      }
+     }
+    }
+
+- rule: esx slp
+  answer: OK
+  config: |-
+    {
+     "services": {
+      "ntpd": {
+       "running": true,
+       "policy": "on"
+      }
+     }
+    }
+
+- rule: esx slp
+  answer: N/A
+  finding: 'Toner could not read this setting from vCenter with this account.'
+  config: |-
+    {}
+
+- rule: esx snmp
+  answer: FAIL
+  finding: 'SNMP is on with the community public'
+  config: |-
+    {
+     "snmp": {
+      "on": true,
+      "communities": [
+       "other",
+       "public"
+      ]
+     }
+    }
+
+- rule: esx snmp
+  answer: OK
+  config: |-
+    {
+     "snmp": {
+      "on": true,
+      "communities": [
+       "other"
+      ]
+     }
+    }
+
+- rule: esx snmp
+  answer: OK
+  config: |-
+    {
+     "snmp": {
+      "on": false,
+      "communities": [
+       "public"
+      ]
+     }
+    }
+
+- rule: esx snmp
+  answer: N/A
+  finding: 'Toner could not read this setting from vCenter with this account.'
+  config: |-
+    {}
+
+- rule: esx firewall
+  answer: WARN
+  finding: 'incoming traffic is allowed unless a rule blocks it'
+  config: |-
+    {
+     "incoming_blocked": false
+    }
+
+- rule: esx firewall
+  answer: OK
+  config: |-
+    {
+     "incoming_blocked": true
+    }
+
+- rule: esx firewall
+  answer: N/A
+  finding: 'Toner could not read this setting from vCenter with this account.'
+  config: |-
+    {}
+
+- rule: esx mgmt access
+  answer: WARN
+  finding: 'any address may connect to: SSH Server, vSphere Web Client'
+  config: |-
+    {
+     "open_to_all": [
+      "SSH Server",
+      "vSphere Web Client"
+     ]
+    }
+
+- rule: esx mgmt access
+  answer: OK
+  config: |-
+    {
+     "open_to_all": []
+    }
+
+- rule: esx mgmt access
+  answer: N/A
+  finding: 'Toner could not read this setting from vCenter with this account.'
+  config: |-
+    {}
+
+- rule: esx promiscuous
+  answer: WARN
+  finding: '1 of 2 standard switches and port groups accept promiscuous mode: Sensor'
+  config: |-
+    {
+     "switches": [
+      {
+       "name": "vSwitch0",
+       "promiscuous": false,
+       "mac": false,
+       "forged": false
+      },
+      {
+       "name": "Sensor",
+       "promiscuous": true,
+       "mac": false,
+       "forged": false
+      }
+     ]
+    }
+
+- rule: esx promiscuous
+  answer: OK
+  config: |-
+    {
+     "switches": [
+      {
+       "name": "vSwitch0",
+       "promiscuous": false,
+       "mac": false,
+       "forged": true
+      }
+     ]
+    }
+
+- rule: esx promiscuous
+  answer: N/A
+  finding: 'Does not apply to this platform.'
+  config: |-
+    {
+     "switches": []
+    }
+
+- rule: esx promiscuous
+  answer: N/A
+  finding: 'Toner could not read this setting from vCenter with this account.'
+  config: |-
+    {
+     "switches": [
+      {
+       "name": "vSwitch0",
+       "promiscuous": false,
+       "mac": false,
+       "forged": false
+      },
+      {
+       "name": "New"
+      }
+     ]
+    }
+
+- rule: esx promiscuous
+  answer: N/A
+  finding: 'Toner could not read this setting from vCenter with this account.'
+  config: |-
+    {}
+
+- rule: esx forged mac
+  answer: WARN
+  finding: '2 of 3 standard switches and port groups accept forged transmits or MAC address changes: vSwitch0'
+  config: |-
+    {
+     "switches": [
+      {
+       "name": "vSwitch0",
+       "promiscuous": false,
+       "mac": false,
+       "forged": true
+      },
+      {
+       "name": "Servers",
+       "promiscuous": false,
+       "mac": true,
+       "forged": false
+      },
+      {
+       "name": "Guests",
+       "promiscuous": true,
+       "mac": false,
+       "forged": false
+      }
+     ]
+    }
+
+- rule: esx forged mac
+  answer: OK
+  config: |-
+    {
+     "switches": [
+      {
+       "name": "vSwitch0",
+       "promiscuous": false,
+       "mac": false,
+       "forged": false
+      }
+     ]
+    }
+
+- rule: esx forged mac
+  answer: N/A
+  finding: 'Does not apply to this platform.'
+  config: |-
+    {
+     "switches": []
+    }
+
+- rule: esx forged mac
+  answer: N/A
+  finding: 'Toner could not read this setting from vCenter with this account.'
+  config: |-
+    {}

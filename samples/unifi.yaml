@@ -1,0 +1,1045 @@
+# UniFi: what each rule answers for a configuration. Every rule has one that breaks it and one that keeps it; see docs/rules.md.
+
+- rule: uf open wifi
+  answer: FAIL
+  finding: 'no password and no encryption on Yard'
+  config: |-
+    {
+     "sites": [
+      {
+       "name": "Default",
+       "wlans": [
+        {
+         "name": "Office",
+         "guest": false,
+         "security": "wpapsk",
+         "wpa": "wpa2",
+         "cipher": "ccmp",
+         "wpa3": true,
+         "mixed": true,
+         "pmf": "optional",
+         "short": false
+        },
+        {
+         "name": "Yard",
+         "guest": false,
+         "security": "open",
+         "wpa": "wpa2",
+         "cipher": "ccmp",
+         "wpa3": true,
+         "mixed": true,
+         "pmf": "disabled",
+         "short": false
+        }
+       ]
+      }
+     ]
+    }
+
+- rule: uf open wifi
+  answer: WARN
+  finding: 'no password and no encryption on Lobby (for guests)'
+  config: |-
+    {
+     "sites": [
+      {
+       "name": "Default",
+       "wlans": [
+        {
+         "name": "Office",
+         "guest": false,
+         "security": "wpapsk",
+         "wpa": "wpa2",
+         "cipher": "ccmp",
+         "wpa3": true,
+         "mixed": true,
+         "pmf": "optional",
+         "short": false
+        },
+        {
+         "name": "Lobby",
+         "guest": true,
+         "security": "open",
+         "pmf": "disabled"
+        }
+       ]
+      }
+     ]
+    }
+
+- rule: uf open wifi
+  answer: OK
+  config: |-
+    {
+     "sites": [
+      {
+       "name": "Default",
+       "wlans": [
+        {
+         "name": "Office",
+         "guest": false,
+         "security": "wpapsk",
+         "wpa": "wpa2",
+         "cipher": "ccmp",
+         "wpa3": true,
+         "mixed": true,
+         "pmf": "optional",
+         "short": false
+        },
+        {
+         "name": "Lobby",
+         "guest": true,
+         "security": "open",
+         "pmf": "required"
+        }
+       ]
+      }
+     ]
+    }
+
+- rule: uf open wifi
+  answer: FAIL
+  finding: 'Shop: no password and no encryption on Yard; Office: no password and no encryption on Lobby (for guests)'
+  config: |-
+    {
+     "sites": [
+      {
+       "name": "Office",
+       "wlans": [
+        {
+         "name": "Lobby",
+         "guest": true,
+         "security": "open",
+         "pmf": "disabled"
+        }
+       ]
+      },
+      {
+       "name": "Shop",
+       "wlans": [
+        {
+         "name": "Yard",
+         "guest": false,
+         "security": "open",
+         "wpa": "wpa2",
+         "cipher": "ccmp",
+         "wpa3": true,
+         "mixed": true,
+         "pmf": "optional",
+         "short": false
+        }
+       ]
+      }
+     ]
+    }
+
+- rule: uf open wifi
+  answer: N/A
+  finding: 'Toner could not read this setting with this login or key.'
+  config: |-
+    {
+     "sites": [
+      {
+       "name": "Default",
+       "settings": {
+        "ssh": true
+       }
+      }
+     ]
+    }
+
+- rule: uf open wifi
+  answer: N/A
+  finding: 'Toner could not read this setting with this login or key.'
+  config: |-
+    {
+     "sites": [
+      {
+       "name": "Default",
+       "wlans": [
+        {
+         "name": "Office",
+         "guest": false,
+         "security": "wpapsk",
+         "wpa": "wpa2",
+         "cipher": "ccmp",
+         "wpa3": true,
+         "mixed": true,
+         "pmf": "optional",
+         "short": false
+        },
+        {
+         "name": "New",
+         "guest": false
+        }
+       ]
+      }
+     ]
+    }
+
+- rule: uf old wifi
+  answer: FAIL
+  finding: 'WEP on Scanner'
+  config: |-
+    {
+     "sites": [
+      {
+       "name": "Default",
+       "wlans": [
+        {
+         "name": "Office",
+         "guest": false,
+         "security": "wpapsk",
+         "wpa": "wpa2",
+         "cipher": "ccmp",
+         "wpa3": true,
+         "mixed": true,
+         "pmf": "optional",
+         "short": false
+        },
+        {
+         "name": "Scanner",
+         "guest": false,
+         "security": "wep",
+         "wpa": "wpa2",
+         "cipher": "ccmp",
+         "wpa3": true,
+         "mixed": true,
+         "pmf": "optional",
+         "short": false
+        }
+       ]
+      }
+     ]
+    }
+
+- rule: uf old wifi
+  answer: FAIL
+  finding: 'WEP on Scanner; WPA1 or TKIP on Printers'
+  config: |-
+    {
+     "sites": [
+      {
+       "name": "Default",
+       "wlans": [
+        {
+         "name": "Printers",
+         "guest": false,
+         "security": "wpapsk",
+         "wpa": "auto",
+         "cipher": "ccmp",
+         "wpa3": true,
+         "mixed": true,
+         "pmf": "optional",
+         "short": false
+        },
+        {
+         "name": "Scanner",
+         "guest": false,
+         "security": "wep",
+         "wpa": "wpa2",
+         "cipher": "ccmp",
+         "wpa3": true,
+         "mixed": true,
+         "pmf": "optional",
+         "short": false
+        }
+       ]
+      }
+     ]
+    }
+
+- rule: uf old wifi
+  answer: WARN
+  finding: 'WPA1 or TKIP on Printers'
+  config: |-
+    {
+     "sites": [
+      {
+       "name": "Default",
+       "wlans": [
+        {
+         "name": "Printers",
+         "guest": false,
+         "security": "wpapsk",
+         "wpa": "wpa2",
+         "cipher": "tkip",
+         "wpa3": true,
+         "mixed": true,
+         "pmf": "optional",
+         "short": false
+        },
+        {
+         "name": "Office",
+         "guest": false,
+         "security": "wpapsk",
+         "wpa": "wpa2",
+         "cipher": "ccmp",
+         "wpa3": true,
+         "mixed": true,
+         "pmf": "optional",
+         "short": false
+        }
+       ]
+      }
+     ]
+    }
+
+- rule: uf old wifi
+  answer: OK
+  config: |-
+    {
+     "sites": [
+      {
+       "name": "Default",
+       "wlans": [
+        {
+         "name": "Office",
+         "guest": false,
+         "security": "wpapsk",
+         "wpa": "wpa2",
+         "cipher": "ccmp",
+         "wpa3": true,
+         "mixed": true,
+         "pmf": "optional",
+         "short": false
+        },
+        {
+         "name": "Staff",
+         "guest": false,
+         "security": "wpaeap",
+         "wpa": "wpa2",
+         "cipher": "ccmp",
+         "wpa3": true,
+         "mixed": true,
+         "pmf": "optional",
+         "short": false
+        },
+        {
+         "name": "Lobby",
+         "guest": true,
+         "security": "open",
+         "pmf": "disabled"
+        }
+       ]
+      }
+     ]
+    }
+
+- rule: uf old wifi
+  answer: N/A
+  finding: 'Toner could not read this setting with this login or key.'
+  config: |-
+    {
+     "sites": [
+      {
+       "name": "Default"
+      }
+     ]
+    }
+
+- rule: uf wifi password
+  answer: WARN
+  finding: 'the password of Office, Guests is shorter than 12 characters'
+  config: |-
+    {
+     "sites": [
+      {
+       "name": "Default",
+       "wlans": [
+        {
+         "name": "Office",
+         "guest": false,
+         "security": "wpapsk",
+         "wpa": "wpa2",
+         "cipher": "ccmp",
+         "wpa3": true,
+         "mixed": true,
+         "pmf": "optional",
+         "short": true
+        },
+        {
+         "name": "Guests",
+         "guest": false,
+         "security": "wpapsk",
+         "wpa": "wpa2",
+         "cipher": "ccmp",
+         "wpa3": true,
+         "mixed": true,
+         "pmf": "optional",
+         "short": true
+        },
+        {
+         "name": "Lab",
+         "guest": false,
+         "security": "wpapsk",
+         "wpa": "wpa2",
+         "cipher": "ccmp",
+         "wpa3": true,
+         "mixed": true,
+         "pmf": "optional",
+         "short": false
+        }
+       ]
+      }
+     ]
+    }
+
+- rule: uf wifi password
+  answer: OK
+  config: |-
+    {
+     "sites": [
+      {
+       "name": "Default",
+       "wlans": [
+        {
+         "name": "Office",
+         "guest": false,
+         "security": "wpapsk",
+         "wpa": "wpa2",
+         "cipher": "ccmp",
+         "wpa3": true,
+         "mixed": true,
+         "pmf": "optional",
+         "short": false
+        },
+        {
+         "name": "Staff",
+         "guest": false,
+         "security": "wpaeap",
+         "wpa": "wpa2",
+         "cipher": "ccmp",
+         "wpa3": true,
+         "mixed": true,
+         "pmf": "optional",
+         "short": false
+        },
+        {
+         "name": "Lobby",
+         "guest": true,
+         "security": "open",
+         "pmf": "disabled"
+        }
+       ]
+      }
+     ]
+    }
+
+- rule: uf wifi password
+  answer: N/A
+  finding: 'Toner could not read this setting with this login or key.'
+  config: |-
+    {
+     "sites": [
+      {
+       "name": "Default",
+       "wlans": [
+        {
+         "name": "Office",
+         "guest": false,
+         "security": "wpapsk",
+         "wpa": "wpa2",
+         "cipher": "ccmp",
+         "wpa3": true,
+         "mixed": true,
+         "pmf": "optional"
+        }
+       ]
+      }
+     ]
+    }
+
+- rule: uf pmf
+  answer: WARN
+  finding: 'PMF is disabled on Office'
+  config: |-
+    {
+     "sites": [
+      {
+       "name": "Default",
+       "wlans": [
+        {
+         "name": "Office",
+         "guest": false,
+         "security": "wpapsk",
+         "wpa": "wpa2",
+         "cipher": "ccmp",
+         "wpa3": true,
+         "mixed": true,
+         "pmf": "disabled",
+         "short": false
+        },
+        {
+         "name": "Lobby",
+         "guest": true,
+         "security": "open",
+         "pmf": "disabled"
+        }
+       ]
+      }
+     ]
+    }
+
+- rule: uf pmf
+  answer: OK
+  config: |-
+    {
+     "sites": [
+      {
+       "name": "Default",
+       "wlans": [
+        {
+         "name": "Office",
+         "guest": false,
+         "security": "wpapsk",
+         "wpa": "wpa2",
+         "cipher": "ccmp",
+         "wpa3": true,
+         "mixed": true,
+         "pmf": "optional",
+         "short": false
+        },
+        {
+         "name": "Lab",
+         "guest": false,
+         "security": "wpapsk",
+         "wpa": "wpa2",
+         "cipher": "ccmp",
+         "wpa3": true,
+         "mixed": true,
+         "pmf": "required",
+         "short": false
+        },
+        {
+         "name": "Lobby",
+         "guest": true,
+         "security": "open",
+         "pmf": "disabled"
+        }
+       ]
+      }
+     ]
+    }
+
+- rule: uf pmf
+  answer: N/A
+  finding: 'Toner could not read this setting with this login or key.'
+  config: |-
+    {
+     "sites": [
+      {
+       "name": "Default",
+       "wlans": [
+        {
+         "name": "Office",
+         "guest": false,
+         "security": "wpapsk",
+         "wpa": "wpa2",
+         "cipher": "ccmp",
+         "wpa3": true,
+         "mixed": true,
+         "short": false
+        }
+       ]
+      }
+     ]
+    }
+
+- rule: uf upnp
+  answer: WARN
+  finding: 'UPnP is on'
+  config: |-
+    {
+     "sites": [
+      {
+       "name": "Default",
+       "gateway": true,
+       "settings": {
+        "upnp": true
+       }
+      }
+     ]
+    }
+
+- rule: uf upnp
+  answer: OK
+  config: |-
+    {
+     "sites": [
+      {
+       "name": "Default",
+       "gateway": true,
+       "settings": {
+        "upnp": false
+       }
+      }
+     ]
+    }
+
+- rule: uf upnp
+  answer: N/A
+  finding: 'Toner could not read this setting with this login or key.'
+  config: |-
+    {
+     "sites": [
+      {
+       "name": "Default",
+       "gateway": true,
+       "settings": {
+        "ssh": false
+       }
+      }
+     ]
+    }
+
+- rule: uf upnp
+  answer: N/A
+  finding: 'Does not apply to this platform.'
+  config: |-
+    {
+     "sites": [
+      {
+       "name": "Default",
+       "gateway": false,
+       "settings": {
+        "upnp": false
+       }
+      }
+     ]
+    }
+
+- rule: uf ips
+  answer: WARN
+  finding: 'Intrusion Prevention is off'
+  config: |-
+    {
+     "sites": [
+      {
+       "name": "Default",
+       "gateway": true,
+       "settings": {
+        "ips": "disabled"
+       }
+      }
+     ]
+    }
+
+- rule: uf ips
+  answer: OK
+  config: |-
+    {
+     "sites": [
+      {
+       "name": "Default",
+       "gateway": true,
+       "settings": {
+        "ips": "ips"
+       }
+      }
+     ]
+    }
+
+- rule: uf ips
+  answer: OK
+  config: |-
+    {
+     "sites": [
+      {
+       "name": "Default",
+       "gateway": true,
+       "settings": {
+        "ips": "ids"
+       }
+      }
+     ]
+    }
+
+- rule: uf ips
+  answer: N/A
+  finding: 'Does not apply to this platform.'
+  config: |-
+    {
+     "sites": [
+      {
+       "name": "Default",
+       "gateway": false,
+       "settings": {
+        "ips": "disabled"
+       }
+      }
+     ]
+    }
+
+- rule: uf ips
+  answer: N/A
+  finding: 'Toner could not read this setting with this login or key.'
+  config: |-
+    {
+     "sites": [
+      {
+       "name": "Default",
+       "settings": {
+        "ips": "disabled"
+       }
+      }
+     ]
+    }
+
+- rule: uf ssh
+  answer: WARN
+  finding: 'Device SSH Authentication is on'
+  config: |-
+    {
+     "sites": [
+      {
+       "name": "Default",
+       "gateway": true,
+       "settings": {
+        "ssh": true
+       }
+      }
+     ]
+    }
+
+- rule: uf ssh
+  answer: OK
+  config: |-
+    {
+     "sites": [
+      {
+       "name": "Default",
+       "gateway": true,
+       "settings": {
+        "ssh": false
+       }
+      }
+     ]
+    }
+
+- rule: uf ssh
+  answer: N/A
+  finding: 'Toner could not read this setting with this login or key.'
+  config: |-
+    {
+     "sites": [
+      {
+       "name": "Default",
+       "gateway": true,
+       "settings": {}
+      }
+     ]
+    }
+
+- rule: uf ssh
+  answer: WARN
+  finding: 'Shop: Device SSH Authentication is on'
+  config: |-
+    {
+     "sites": [
+      {
+       "name": "Office",
+       "settings": {}
+      },
+      {
+       "name": "Shop",
+       "settings": {
+        "ssh": true
+       }
+      }
+     ]
+    }
+
+- rule: uf snmp community
+  answer: FAIL
+  finding: 'SNMP is on with the community public'
+  config: |-
+    {
+     "sites": [
+      {
+       "name": "Default",
+       "gateway": true,
+       "settings": {
+        "snmp": true,
+        "community": "public",
+        "snmpv3": false
+       }
+      }
+     ]
+    }
+
+- rule: uf snmp community
+  answer: OK
+  config: |-
+    {
+     "sites": [
+      {
+       "name": "Default",
+       "gateway": true,
+       "settings": {
+        "snmp": true,
+        "community": "other"
+       }
+      }
+     ]
+    }
+
+- rule: uf snmp community
+  answer: OK
+  config: |-
+    {
+     "sites": [
+      {
+       "name": "Default",
+       "gateway": true,
+       "settings": {
+        "snmp": false,
+        "community": "public",
+        "snmpv3": true
+       }
+      }
+     ]
+    }
+
+- rule: uf snmp community
+  answer: N/A
+  finding: 'Toner could not read this setting with this login or key.'
+  config: |-
+    {
+     "sites": [
+      {
+       "name": "Default",
+       "gateway": true,
+       "settings": {
+        "snmp": true
+       }
+      }
+     ]
+    }
+
+- rule: uf snmp community
+  answer: N/A
+  finding: 'Toner could not read this setting with this login or key.'
+  config: |-
+    {
+     "sites": [
+      {
+       "name": "Default",
+       "gateway": true,
+       "settings": {}
+      }
+     ]
+    }
+
+- rule: uf snmp version
+  answer: WARN
+  finding: 'SNMP version 1 and 2c is on'
+  config: |-
+    {
+     "sites": [
+      {
+       "name": "Default",
+       "gateway": true,
+       "settings": {
+        "snmp": true,
+        "community": "other",
+        "snmpv3": true
+       }
+      }
+     ]
+    }
+
+- rule: uf snmp version
+  answer: OK
+  config: |-
+    {
+     "sites": [
+      {
+       "name": "Default",
+       "gateway": true,
+       "settings": {
+        "snmp": false,
+        "snmpv3": true
+       }
+      }
+     ]
+    }
+
+- rule: uf snmp version
+  answer: N/A
+  finding: 'Toner could not read this setting with this login or key.'
+  config: |-
+    {
+     "sites": [
+      {
+       "name": "Default",
+       "gateway": true,
+       "settings": {}
+      }
+     ]
+    }
+
+- rule: uf syslog
+  answer: WARN
+  finding: 'no SIEM or syslog server is set'
+  config: |-
+    {
+     "sites": [
+      {
+       "name": "Default",
+       "gateway": true,
+       "settings": {
+        "syslog": false
+       }
+      }
+     ]
+    }
+
+- rule: uf syslog
+  answer: OK
+  config: |-
+    {
+     "sites": [
+      {
+       "name": "Default",
+       "gateway": true,
+       "settings": {
+        "syslog": true
+       }
+      }
+     ]
+    }
+
+- rule: uf syslog
+  answer: N/A
+  finding: 'Toner could not read this setting with this login or key.'
+  config: |-
+    {
+     "sites": [
+      {
+       "name": "Default",
+       "gateway": true,
+       "settings": {}
+      }
+     ]
+    }
+
+- rule: uf forward
+  answer: FAIL
+  finding: 'Terminal server forwards Remote Desktop from any address; Range forwards SSH, Telnet from any address'
+  config: |-
+    {
+     "sites": [
+      {
+       "name": "Default",
+       "forwards": [
+        {
+         "name": "Terminal server",
+         "port": "33890",
+         "to": "3389",
+         "limited": false
+        },
+        {
+         "name": "Range",
+         "port": "20-25",
+         "to": "20-25",
+         "limited": false
+        },
+        {
+         "name": "Web",
+         "port": "443",
+         "to": "443",
+         "limited": false
+        }
+       ]
+      }
+     ]
+    }
+
+- rule: uf forward
+  answer: OK
+  config: |-
+    {
+     "sites": [
+      {
+       "name": "Default",
+       "forwards": [
+        {
+         "name": "Vendor",
+         "port": "22",
+         "to": "22",
+         "limited": true
+        },
+        {
+         "name": "Web",
+         "port": "80,443",
+         "to": "80,443",
+         "limited": false
+        }
+       ]
+      }
+     ]
+    }
+
+- rule: uf forward
+  answer: N/A
+  finding: 'Toner could not read this setting with this login or key.'
+  config: |-
+    {
+     "sites": [
+      {
+       "name": "Default"
+      }
+     ]
+    }
+
+- rule: uf l2tp
+  answer: WARN
+  finding: 'an L2TP VPN server is on: Home office'
+  config: |-
+    {
+     "sites": [
+      {
+       "name": "Default",
+       "vpns": [
+        {
+         "name": "Home office",
+         "type": "l2tp-server"
+        },
+        {
+         "name": "Phones",
+         "type": "wireguard-server"
+        }
+       ]
+      }
+     ]
+    }
+
+- rule: uf l2tp
+  answer: OK
+  config: |-
+    {
+     "sites": [
+      {
+       "name": "Default",
+       "vpns": [
+        {
+         "name": "Phones",
+         "type": "wireguard-server"
+        }
+       ]
+      }
+     ]
+    }
+
+- rule: uf l2tp
+  answer: N/A
+  finding: 'Toner could not read this setting with this login or key.'
+  config: |-
+    {
+     "sites": [
+      {
+       "name": "Default"
+      }
+     ]
+    }

@@ -19,7 +19,8 @@ pull request.
 
 ## What makes a good rule
 
-- It can be answered from what Toner reads: a stored configuration, or what the Windows agent reports.
+- It can be answered from what Toner reads: a stored configuration, what the Windows agent reports, or the settings it asks a UniFi console
+  or a vCenter for.
 - Following it is right for nearly every network. What depends on the network is a WARN at most, or no rule.
 - The vendor says so, on a page that was opened and read. If it can't be opened, there is no rule yet.
 - It isn't there already under another name. Search the vendor's file first.

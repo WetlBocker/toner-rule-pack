@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           repository: WetlBocker/toner
-          ref: 89b577f74aebe46b8ede17fbfbb7583ff78f99e2  # the Toner the rules are tested with: raise it when they need functions a later one brings
+          ref: 866df24ac05fbad1c32888d7b714d59df667665d  # the Toner the rules are tested with: raise it when they need functions a later one brings
           path: toner
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
