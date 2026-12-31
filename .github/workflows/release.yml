@@ -52,7 +52,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           repository: WetlBocker/toner            # for its list of packages, with their hashes
-          ref: 07d583c16f0ae075e3d91cb33da6b6016ad408b2
+          ref: 866df24ac05fbad1c32888d7b714d59df667665d
           path: toner
           persist-credentials: false
           sparse-checkout: requirements.lock
