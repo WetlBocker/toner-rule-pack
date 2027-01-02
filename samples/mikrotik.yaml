@@ -89,6 +89,15 @@
     set ssh address=10.0.0.0/8
     set winbox address=10.0.0.0/8
 
+- rule: mt service address
+  platform: mikrotik_routeros
+  answer: OK
+  config: |-
+    /ip service
+    set api-ssl disabled=yes
+    set ssh available-from=10.0.0.0/8
+    set winbox available-from=10.0.0.0/8
+
 - rule: mt mac server
   answer: WARN
   finding: 'allowed-interface-list all: /tool mac-server set allowed-interface-list=none and /tool mac-server mac-winbox set allowed-interface-list=none'

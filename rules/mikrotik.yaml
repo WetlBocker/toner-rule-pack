@@ -54,7 +54,7 @@ rules:
   name: 'Management with no source limit'
   severity: WARN
   why: 'Without a source address, everyone who reaches the router can try to sign in.'
-  fix: '/ip service set ssh,winbox address= with the management network, and the same for api-ssl and www-ssl when they are on.'
+  fix: '/ip service set ssh,winbox address= with the management network (the setting is called available-from= from RouterOS 7.24 on), and the same for api-ssl and www-ssl when they are on.'
   links: [securing, services]
   script: service_address
 
