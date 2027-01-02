@@ -34,7 +34,7 @@ def service_address():
     services = service_settings()
     bad = [n for n in ("ssh", "winbox", "api-ssl", "www-ssl") if is_on(services, n)
            and not (services.get(n, {}).get("address") or services.get(n, {}).get("available-from"))]
-    return ", ".join(bad) + " without a source address: set address (available-from on RouterOS 7.25 and later) under /ip service" if bad else None
+    return ", ".join(bad) + " without a source address: set address (available-from on RouterOS 7.24 and later) under /ip service" if bad else None
 
 
 def mac_server():

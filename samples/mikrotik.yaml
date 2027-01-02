@@ -49,7 +49,7 @@
 - rule: mt service address
   platform: mikrotik_routeros
   answer: WARN
-  finding: 'ssh without a source address: set address (available-from on RouterOS 7.25 and later) under /ip service'
+  finding: 'ssh without a source address: set address (available-from on RouterOS 7.24 and later) under /ip service'
   config: |-
     /ip service
     set api-ssl disabled=yes
@@ -57,14 +57,14 @@
 
 - rule: mt service address
   answer: WARN
-  finding: 'ssh, winbox, api-ssl without a source address: set address (available-from on RouterOS 7.25 and later) under /ip service'
+  finding: 'ssh, winbox, api-ssl without a source address: set address (available-from on RouterOS 7.24 and later) under /ip service'
   config: |-
     /ip firewall filter
 
 - rule: mt service address
   platform: mikrotik_routeros
   answer: WARN
-  finding: 'ssh, winbox, api-ssl, www-ssl without a source address: set address (available-from on RouterOS 7.25 and later) under /ip service'
+  finding: 'ssh, winbox, api-ssl, www-ssl without a source address: set address (available-from on RouterOS 7.24 and later) under /ip service'
   config: |-
     /ip service
     set www-ssl disabled=no
@@ -72,7 +72,7 @@
 - rule: mt service address
   platform: mikrotik_routeros
   answer: WARN
-  finding: 'www-ssl without a source address: set address (available-from on RouterOS 7.25 and later) under /ip service'
+  finding: 'www-ssl without a source address: set address (available-from on RouterOS 7.24 and later) under /ip service'
   config: |-
     /ip service
     set api-ssl disabled=yes
@@ -88,6 +88,15 @@
     set api-ssl disabled=yes
     set ssh address=10.0.0.0/8
     set winbox address=10.0.0.0/8
+
+- rule: mt service address
+  platform: mikrotik_routeros
+  answer: OK
+  config: |-
+    /ip service
+    set api-ssl disabled=yes
+    set ssh available-from=10.0.0.0/8
+    set winbox available-from=10.0.0.0/8
 
 - rule: mt mac server
   answer: WARN
