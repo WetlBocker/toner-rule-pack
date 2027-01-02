@@ -155,8 +155,8 @@ def password():
 
 
 def lockout():
-    return policy_check((("LockoutBadCount", lambda v: v == 0 or v > 3), ("LockoutDuration", lambda v: v >= 0 and v < 15), ("ResetLockoutCount", lambda v: v < 15)),
-                        "set Account Lockout Policy to 3 attempts or fewer, with duration and reset at 15 minutes or more")
+    return policy_check((("LockoutBadCount", lambda v: v == 0 or v > 10), ("LockoutDuration", lambda v: v >= 0 and v < 15), ("ResetLockoutCount", lambda v: v < 15)),
+                        "set Account Lockout Policy to 10 attempts or fewer, with duration and reset at 15 minutes or more")
 
 
 BOTH = ["success", "failure"]
