@@ -190,7 +190,7 @@ rules:
   name: 'Account lockout weak'
   severity: WARN
   why: 'Without a lockout, passwords can be guessed for as long as it takes.'
-  fix: 'Set Account lockout threshold to 3 or fewer attempts, and its duration and reset to 15 minutes or more.'
+  fix: 'Set Account lockout threshold to 10 attempts or fewer, but not 0, which means never, and its duration and reset to 15 minutes or more.'
   links: [lockout]
   script: lockout
 

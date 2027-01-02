@@ -498,17 +498,27 @@
 
 - rule: win lockout
   answer: WARN
-  finding: 'LockoutBadCount 4: set Account Lockout Policy to 3 attempts or fewer, with duration and reset at 15 minutes or more'
+  finding: 'LockoutBadCount 11: set Account Lockout Policy to 10 attempts or fewer, with duration and reset at 15 minutes or more'
   config: |-
     {
      "policy": {
-      "LockoutBadCount": 4
+      "LockoutBadCount": 11
      }
     }
 
 - rule: win lockout
   answer: WARN
-  finding: 'LockoutDuration 10, ResetLockoutCount 5: set Account Lockout Policy to 3 attempts or fewer, with duration and reset at 15 minutes or more'
+  finding: 'LockoutBadCount 0: set Account Lockout Policy to 10 attempts or fewer, with duration and reset at 15 minutes or more'
+  config: |-
+    {
+     "policy": {
+      "LockoutBadCount": 0
+     }
+    }
+
+- rule: win lockout
+  answer: WARN
+  finding: 'LockoutDuration 10, ResetLockoutCount 5: set Account Lockout Policy to 10 attempts or fewer, with duration and reset at 15 minutes or more'
   config: |-
     {
      "policy": {
@@ -523,6 +533,17 @@
     {
      "policy": {
       "LockoutBadCount": 3,
+      "LockoutDuration": 15,
+      "ResetLockoutCount": 15
+     }
+    }
+
+- rule: win lockout
+  answer: OK
+  config: |-
+    {
+     "policy": {
+      "LockoutBadCount": 10,
       "LockoutDuration": 15,
       "ResetLockoutCount": 15
      }
